@@ -1,0 +1,215 @@
+<ion-content [fullscreen]="true">
+  <!-- Top App Bar -->
+  <header
+    class="fixed top-0 w-full z-50 bg-surface/10 backdrop-blur-3xl border-b border-white/10 shadow-2xl h-16 flex items-center justify-center px-container-margin"
+  >
+    <ion-button
+      fill="clear"
+      class="absolute left-stack-sm top-1/2 -translate-y-1/2 z-20 text-on-surface-variant hover:text-on-surface active:scale-95 transition-transform"
+      routerLink="/mapa-principal"
+    >
+      <span class="material-symbols-outlined">arrow_back</span>
+    </ion-button>
+
+    <h1
+      class="font-display-xl text-headline-md tracking-tighter text-on-surface"
+    >
+      MOVEX
+    </h1>
+  </header>
+  <main
+    class="pt-24 pb-stack-lg px-container-margin max-w-lg mx-auto h-screen flex flex-col justify-between overflow-y-auto min-h-screen"
+  >
+    <!-- Success Banner if rated -->
+    <div
+      *ngIf="successMessage"
+      class="p-3 bg-emerald-500/20 border border-emerald-500/40 rounded-xl text-emerald-300 text-sm font-medium flex items-center gap-2 mb-2"
+    >
+      <span class="material-symbols-outlined text-emerald-400 text-sm"
+        >check_circle</span
+      >
+      {{ successMessage }}
+    </div>
+
+    <!-- Success Animation / Header Section -->
+    <section
+      class="flex flex-col items-center text-center space-y-stack-sm animate-in fade-in slide-in-from-bottom-4 duration-700"
+    >
+      <div
+        class="w-16 h-16 rounded-full flex items-center justify-center mb-stack-md shadow-[0_0_30px_rgba(255,255,255,0.3)]"
+        style="background-color: #c5f6ed; color: #121415"
+      >
+        <span
+          class="material-symbols-outlined text-4xl"
+          style="font-variation-settings: 'FILL' 1"
+          >check_circle</span
+        >
+      </div>
+      <h2 class="font-headline-lg text-headline-lg">¡Viaje Finalizado!</h2>
+      <p class="text-on-surface-variant font-body-md">
+        Gracias por viajar con nosotros en MOVEX
+      </p>
+    </section>
+
+    <!-- Pricing & Payment Card -->
+    <section
+      class="glass-panel inner-glow rounded-xl p-stack-lg my-stack-lg text-center relative overflow-hidden flex flex-col items-center"
+    >
+      <div class="relative z-10 w-full">
+        <span
+          class="font-label-sm text-label-sm uppercase tracking-widest text-on-surface-variant"
+          >Monto Total del Viaje</span
+        >
+        <div class="font-display-xl text-display-xl my-stack-sm text-white">
+          ${{ finalPrice | number }}
+        </div>
+        <div
+          class="flex items-center justify-center space-x-stack-sm text-on-surface-variant bg-white/5 py-stack-sm px-stack-md rounded-full w-fit mx-auto border border-white/10"
+        >
+          <span class="material-symbols-outlined text-sm" style="color: #c5f6ed"
+            >account_balance_wallet</span
+          >
+          <span class="font-label-bold text-label-bold"
+            >Pago en Efectivo / Billetera</span
+          >
+        </div>
+      </div>
+    </section>
+
+    <!-- Star Rating Section -->
+    <section
+      class="glass-panel inner-glow rounded-xl p-stack-md mb-stack-md text-center space-y-3"
+    >
+      <span
+        class="text-xs uppercase tracking-wider text-on-surface-variant font-bold"
+      >
+        ¿Cómo fue tu experiencia con {{ driverName }}?
+      </span>
+      <div class="flex items-center justify-center gap-3">
+        <button
+          *ngFor="let s of stars"
+          (click)="setRating(s)"
+          class="text-3xl transition-transform active:scale-125 focus:outline-none"
+          [style.color]="s <= selectedRating ? '#FBBF24' : 'rgba(255,255,255,0.2)'"
+        >
+          ★
+        </button>
+      </div>
+      <input
+        [(ngModel)]="ratingComment"
+        placeholder="Comentario sobre el viaje (opcional)"
+        class="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-2.5 text-xs text-white placeholder:text-white/30 focus:border-primary outline-none text-center"
+      />
+    </section>
+
+    <!-- Route Information (Bento Style) -->
+    <div class="grid grid-cols-1 gap-stack-md mb-stack-lg">
+      <!-- Route Details -->
+      <div
+        class="glass-panel inner-glow rounded-xl p-stack-md space-y-stack-md"
+      >
+        <div class="flex items-start space-x-stack-md">
+          <div class="flex flex-col items-center pt-1">
+            <div
+              class="w-2 h-2 rounded-full mb-1"
+              style="background-color: #c5f6ed"
+            ></div>
+            <div
+              class="w-px h-8 border-l border-dashed border-outline-variant mb-1"
+            ></div>
+            <div
+              class="w-2 h-2 rounded-full border"
+              style="border-color: #c5f6ed"
+            ></div>
+          </div>
+          <div class="flex-1 space-y-stack-md">
+            <div class="flex flex-col">
+              <span class="text-label-sm text-on-surface-variant">Origen</span>
+              <span class="text-body-md font-body-md truncate"
+                >{{ pickupAddress }}</span
+              >
+            </div>
+            <div class="flex flex-col">
+              <span class="text-label-sm text-on-surface-variant">Destino</span>
+              <span class="text-body-md font-body-md truncate"
+                >{{ destinationAddress }}</span
+              >
+            </div>
+          </div>
+        </div>
+      </div>
+      <!-- Driver Information -->
+      <div
+        class="glass-panel inner-glow rounded-xl p-stack-md flex items-center justify-between"
+      >
+        <div class="flex items-center space-x-stack-md">
+          <div class="relative">
+            <img
+              *ngIf="driverPhotoUrl"
+              [alt]="driverName"
+              class="w-12 h-12 rounded-full object-cover border border-white/20"
+              [src]="driverPhotoUrl"
+            />
+            <div
+              *ngIf="!driverPhotoUrl"
+              class="w-12 h-12 rounded-full bg-white/10 border border-white/20 flex items-center justify-center"
+            >
+              <span class="material-symbols-outlined text-[#c5f6ed] text-[24px]"
+                >person</span
+              >
+            </div>
+            <div
+              class="absolute -bottom-1 -right-1 rounded-full p-0.5 shadow-lg"
+              style="background-color: #c5f6ed; color: #121415"
+            >
+              <span
+                class="material-symbols-outlined text-[12px]"
+                style="font-variation-settings: 'FILL' 1"
+                >verified</span
+              >
+            </div>
+          </div>
+          <div class="flex flex-col">
+            <span class="text-label-bold font-label-bold"
+              >{{ driverName }}</span
+            >
+            <span class="text-label-sm text-on-surface-variant"
+              >{{ driverVehicle }}</span
+            >
+          </div>
+        </div>
+        <div
+          class="bg-white/10 px-stack-sm py-1 rounded-lg flex items-center space-x-1"
+        >
+          <span
+            class="material-symbols-outlined text-[14px]"
+            style="color: #fbbf24; font-variation-settings: 'FILL' 1"
+            >star</span
+          >
+          <span class="text-label-bold text-white"
+            >{{ driverRating | number:'1.1-1' }}</span
+          >
+        </div>
+      </div>
+    </div>
+    <!-- Action Section -->
+    <div class="mt-auto space-y-stack-md">
+      <button
+        (click)="onConfirmarYCalificar()"
+        [disabled]="isSubmittingRating || rated"
+        class="w-full py-4 rounded-xl font-label-bold text-body-lg hover:brightness-110 active:scale-[0.98] transition-all shadow-[0_10px_30px_-5px_rgba(197,246,237,0.3)] cursor-pointer disabled:opacity-50"
+        style="background-color: #c5f6ed; color: #121415"
+      >
+        {{ isSubmittingRating ? 'Guardando calificación...' : (rated ?
+        '¡Calificado!' : 'Confirmar y Calificar') }}
+      </button>
+      <button
+        routerLink="/soporte"
+        class="w-full text-primary/80 py-2 font-label-sm hover:text-primary transition-colors cursor-pointer"
+        style="color: #c5f6ed"
+      >
+        ¿Problemas con el cobro? Contactar Soporte
+      </button>
+    </div>
+  </main>
+</ion-content>

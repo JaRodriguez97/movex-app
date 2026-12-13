@@ -1,0 +1,40 @@
+<ion-content [fullscreen]="true" class="splash-content">
+  <div
+    class="h-full w-full flex flex-col items-center justify-center font-body-md text-on-background relative overflow-hidden bg-[#121415] min-h-screen">
+    <!-- Background Texture Layer -->
+    <div class="absolute inset-0 bg-texture z-0 pointer-events-none"></div>
+
+    <!-- Main Content Canvas -->
+    <main class="relative z-10 flex flex-col items-center justify-center max-w-sm w-full px-container-margin fade-in">
+      <!-- Logo Container with breathing and shimmer -->
+      <div class="mb-12 logo-shimmer-container rounded-xl">
+        <img alt="MOVEX Logo"
+          class="w-48 h-auto object-contain animate-breathing"
+          src="../../../assets/logo.png">
+      </div>
+
+      <!-- Glassmorphism Loading Indicator -->
+      <div class="w-full space-y-4 flex flex-col items-center">
+        <div class="w-40 h-[3px] glass-track overflow-hidden rounded-full">
+          <!-- Progress bar with cyclic gradient animation -->
+          <div class="h-full glass-fill" [style.width.%]="progress"></div>
+        </div>
+        <!-- Contextual Status Label -->
+        <p
+          class="font-label-sm text-label-sm text-on-surface-variant/50 tracking-widest uppercase text-center min-h-[20px]">
+          {{ loadingStatus }}
+        </p>
+      </div>
+    </main>
+
+    <!-- App Version -->
+    <div class="absolute bottom-6 font-label-sm text-label-sm text-on-surface-variant/30 tracking-wider">
+      v1.0.0
+    </div>
+
+    <!-- Decorative Atmosphere (Bottom Blur) -->
+    <div
+      class="fixed bottom-0 left-1/2 -translate-x-1/2 w-[80%] h-40 bg-white/5 blur-[100px] rounded-full pointer-events-none">
+    </div>
+  </div>
+</ion-content>

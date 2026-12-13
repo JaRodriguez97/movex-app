@@ -1,0 +1,74 @@
+[
+  {
+    "path": "billetera",
+    "loadComponent": "() => import('./pages/billetera/billetera.page').then(m => m.BilleteraPage)"
+  },
+  {
+    "path": "dashboard-conductor",
+    "loadComponent": "() => import('./pages/dashboard-conductor/dashboard-conductor.page').then(m => m.DashboardConductorPage)"
+  },
+  {
+    "path": "finalizacion-viaje",
+    "loadComponent": "() => import('./pages/finalizacion-viaje/finalizacion-viaje.page').then(m => m.FinalizacionViajePage)"
+  },
+  {
+    "path": "finalizacion-viaje-ajustado",
+    "loadComponent": "() => import('./pages/finalizacion-viaje-ajustado/finalizacion-viaje-ajustado.page').then(m => m.FinalizacionViajeAjustadoPage)"
+  },
+  {
+    "path": "historial-viajes-conductor",
+    "loadComponent": "() => import('./pages/historial-viajes-conductor/historial-viajes-conductor.page').then(m => m.HistorialViajesConductorPage)"
+  },
+  {
+    "path": "historial-viajes",
+    "loadComponent": "() => import('./pages/historial-viajes/historial-viajes.page').then(m => m.HistorialViajesPage)"
+  },
+  {
+    "path": "login",
+    "loadComponent": "() => import('./pages/login/login.page').then(m => m.LoginPage)"
+  },
+  {
+    "path": "mapa-principal",
+    "loadComponent": "() => import('./pages/mapa-principal/mapa-principal.page').then(m => m.MapaPrincipalPage)"
+  },
+  {
+    "path": "perfil-conductor",
+    "loadComponent": "() => import('./pages/perfil-conductor/perfil-conductor.page').then(m => m.PerfilConductorPage)"
+  },
+  {
+    "path": "perfil",
+    "loadComponent": "() => import('./pages/perfil/perfil.page').then(m => m.PerfilPage)"
+  },
+  {
+    "path": "recarga-saldo",
+    "loadComponent": "() => import('./pages/recarga-saldo/recarga-saldo.page').then(m => m.RecargaSaldoPage)"
+  },
+  {
+    "path": "registro-cliente",
+    "loadComponent": "() => import('./pages/registro-cliente/registro-cliente.page').then(m => m.RegistroClientePage)"
+  },
+  {
+    "path": "registro-conductor",
+    "loadComponent": "() => import('./pages/registro-conductor/registro-conductor.page').then(m => m.RegistroConductorPage)"
+  },
+  {
+    "path": "servicio-activo",
+    "loadComponent": "() => import('./pages/servicio-activo/servicio-activo.page').then(m => m.ServicioActivoPage)"
+  },
+  {
+    "path": "servicio-en-curso",
+    "loadComponent": "() => import('./pages/servicio-en-curso/servicio-en-curso.page').then(m => m.ServicioEnCursoPage)"
+  },
+  {
+    "path": "soporte",
+    "loadComponent": "() => import('./pages/soporte/soporte.page').then(m => m.SoportePage)"
+  },
+  {
+    "path": "subir-comprobante",
+    "loadComponent": "() => import('./pages/subir-comprobante/subir-comprobante.page').then(m => m.SubirComprobantePage)"
+  },
+  {
+    "path": "viaje-en-curso-cliente",
+    "loadComponent": "() => import('./pages/viaje-en-curso-cliente/viaje-en-curso-cliente.page').then(m => m.ViajeEnCursoClientePage)"
+  }
+]

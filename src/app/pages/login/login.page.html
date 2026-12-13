@@ -1,0 +1,106 @@
+<ion-content [fullscreen]="true">
+  <div class="bg-mesh"
+    style="background: radial-gradient(circle at 11.3718% 24.9265%, rgba(255, 255, 255, 0.04) 0%, transparent 40%), radial-gradient(circle at 88.6282% 75.0735%, rgba(255, 255, 255, 0.03) 0%, transparent 40%);">
+  </div>
+  <main class="w-full max-w-[440px] flex flex-col items-center h-svh justify-around">
+    <!-- Logo Section -->
+    <div class="animate-fade-in">
+      <img alt="MOVEX Logo"
+        class="h-24 md:h-32 object-contain filter brightness-110 drop-shadow-[0_0_20px_rgba(255,255,255,0.2)]"
+        src="../../../assets/logo.png">
+    </div>
+    <!-- Header -->
+    <div class="text-center">
+      <h1 class="font-headline-lg text-headline-lg text-on-surface mb-stack-sm tracking-tight">Iniciar Sesión</h1>
+      <p class="font-body-md text-body-md text-on-surface-variant/80">Bienvenido de nuevo a la flota</p>
+    </div>
+    <!-- Login Form Panel -->
+    <section
+      class="glass-panel inner-glow rounded-xl p-stack-lg flex flex-col gap-stack-md transition-all duration-500">
+      <div *ngIf="errorMessage"
+        [ngClass]="isServerError
+          ? 'bg-amber-500/15 border-amber-500/30 text-amber-300'
+          : 'bg-red-500/15 border-red-500/30 text-red-300'"
+        class="p-3 border rounded-lg text-xs font-medium flex items-start gap-2.5">
+        <span class="material-symbols-outlined text-[18px] shrink-0 mt-0.5">
+          {{ isServerError ? 'cloud_off' : 'error_outline' }}
+        </span>
+        <span>{{ errorMessage }}</span>
+      </div>
+
+      <form [formGroup]="loginForm" (ngSubmit)="onLogin()" class="flex flex-col gap-stack-md">
+        <!-- Email/Phone Input -->
+        <div class="flex flex-col gap-2">
+          <label class="font-label-sm text-label-sm text-on-surface-variant ml-1" for="identity">Correo
+            electrónico</label>
+          <div
+            [ngClass]="loginForm.get('identity')?.touched && loginForm.get('identity')?.invalid ? 'border-red-500/60' : 'border-white/10'"
+            class="input-glow relative flex items-center bg-white/5 border rounded-lg h-14 px-4 transition-all duration-300">
+            <span class="material-symbols-outlined text-on-surface-variant mr-3"
+              style="color: rgb(197, 246, 237);">mail</span>
+            <input
+              class="bg-transparent border-none text-on-surface placeholder:text-on-surface-variant/40 w-full focus:ring-0 font-body-md text-body-md outline-none"
+              id="identity" placeholder="nombre@ejemplo.com" formControlName="identity" type="email">
+          </div>
+          <div *ngIf="loginForm.get('identity')?.touched && loginForm.get('identity')?.invalid"
+            class="text-red-400 text-xs px-1">
+            <span *ngIf="loginForm.get('identity')?.hasError('required')">Ingresa tu correo electrónico.</span>
+            <span *ngIf="loginForm.get('identity')?.hasError('email')">Ingresa un correo electrónico válido (ej: nombre@correo.com).</span>
+          </div>
+        </div>
+        <!-- Password Input -->
+        <div class="flex flex-col gap-2">
+          <label class="font-label-sm text-label-sm text-on-surface-variant ml-1" for="password">Contraseña</label>
+          <div
+            [ngClass]="loginForm.get('password')?.touched && loginForm.get('password')?.invalid ? 'border-red-500/60' : 'border-white/10'"
+            class="input-glow relative flex items-center bg-white/5 border rounded-lg h-14 px-4 transition-all duration-300">
+            <span class="material-symbols-outlined text-on-surface-variant mr-3"
+              style="color: rgb(197, 246, 237);">lock</span>
+            <input
+              class="bg-transparent border-none text-on-surface placeholder:text-on-surface-variant/40 w-full focus:ring-0 font-body-md text-body-md outline-none"
+              id="password" placeholder="••••••••" formControlName="password"
+              [type]="showPassword ? 'text' : 'password'">
+            <button class="text-on-surface-variant hover:text-on-surface transition-colors p-1" type="button"
+              (click)="togglePassword()">
+              <span class="material-symbols-outlined" id="password-toggle-icon" style="color: #C5F6ED;">{{ showPassword
+                ? 'visibility_off' : 'visibility' }}</span>
+            </button>
+          </div>
+          <div *ngIf="loginForm.get('password')?.touched && loginForm.get('password')?.invalid"
+            class="text-red-400 text-xs px-1">
+            <span *ngIf="loginForm.get('password')?.hasError('required')">Ingresa tu contraseña.</span>
+            <span *ngIf="loginForm.get('password')?.hasError('minlength')">La contraseña debe tener al menos 6 caracteres.</span>
+          </div>
+        </div>
+        <!-- Forgot Password -->
+        <div class="flex justify-end">
+          <a class="font-label-sm text-label-sm text-on-surface-variant hover:text-on-surface transition-colors"
+            href="#" style="color: rgb(197, 246, 237);">¿Olvidaste tu contraseña?</a>
+        </div>
+        <!-- Login Button -->
+
+        <button [disabled]="isLoading"
+          class="mt-4 w-full bg-[#C5F6ED] text-[#121415] font-label-bold text-label-bold h-14 rounded-lg flex items-center justify-center gap-2 hover:bg-[#C5F6ED]/95 active:scale-[0.98] disabled:opacity-50 transition-all duration-200"
+          type="submit">
+          {{ isLoading ? 'Ingresando...' : 'Ingresar' }}
+          <span class="material-symbols-outlined">login</span>
+        </button>
+
+      </form>
+    </section>
+    <!-- Footer -->
+    <footer class="text-center">
+      <p class="font-body-md text-body-md text-on-surface-variant">
+        ¿No tienes una cuenta?
+        <a routerLink="/registro-cliente" class="text-on-surface font-label-bold hover:underline ml-1"
+          style="color: rgb(197, 246, 237);">Regístrate</a>
+      </p>
+    </footer>
+    <!-- Micro-interaction / Ambient Support -->
+    <div class="opacity-20 flex gap-4 pointer-events-none">
+      <span class="material-symbols-outlined text-display-xl" style="color: rgb(197, 246, 237);">local_shipping</span>
+      <span class="material-symbols-outlined text-display-xl" style="color: rgb(197, 246, 237);">route</span>
+      <span class="material-symbols-outlined text-display-xl" style="color: rgb(197, 246, 237);">distance</span>
+    </div>
+  </main>
+</ion-content>

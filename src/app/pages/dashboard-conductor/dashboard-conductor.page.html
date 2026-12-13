@@ -1,0 +1,227 @@
+<ion-content [fullscreen]="true">
+  <!-- TopAppBar -->
+  <app-header title="MOVEX" [isBrandTitle]="true" />
+
+  <!-- Real MapLibre GL Map in the background -->
+  <div class="absolute inset-0 z-0 pointer-events-auto">
+    <div #mapaContainer id="mapa-conductor-container" class="w-full h-full"></div>
+  </div>
+
+  <!-- Dashboard Content Layer (Interactive but transparent to map clicks) -->
+  <main class="relative z-10 h-screen w-full overflow-hidden pointer-events-none">
+    <div
+      class="relative h-full flex flex-col pt-[100px] pb-[120px] px-container-margin"
+    >
+      <!-- Online Toggle Switcher -->
+      <div class="flex justify-center mb-stack-lg pointer-events-auto">
+        <div
+          class="glass-panel inner-glow flex items-center p-1 rounded-full cursor-pointer transition-all duration-300"
+          id="status-toggle"
+          (click)="toggleOnlineStatus()"
+        >
+          <!-- EN LÍNEA BUTTON -->
+          <div
+            *ngIf="isOnline"
+            class="flex items-center gap-2 px-6 py-2 rounded-full bg-white text-black font-label-bold text-label-bold transition-all duration-300"
+            style="background-color: #c5f6ed; color: #000000"
+          >
+            <span class="w-2 h-2 rounded-full bg-black animate-pulse"></span>
+            EN LÍNEA
+          </div>
+          <div
+            *ngIf="!isOnline"
+            class="flex items-center gap-2 px-6 py-2 rounded-full text-white/40 font-label-bold text-label-bold transition-all duration-300"
+          >
+            EN LÍNEA
+          </div>
+
+          <!-- FUERA DE SERVICIO BUTTON -->
+          <div
+            *ngIf="!isOnline"
+            class="flex items-center gap-2 px-6 py-2 rounded-full bg-white text-white font-label-bold text-label-bold transition-all duration-300"
+            style="background-color: #ff3b30; color: #ffffff"
+          >
+            <span class="w-2 h-2 rounded-full bg-white animate-pulse"></span>
+            FUERA DE SERVICIO
+          </div>
+          <div
+            *ngIf="isOnline"
+            class="flex items-center gap-2 px-6 py-2 rounded-full text-white/40 font-label-bold text-label-bold transition-all duration-300"
+          >
+            FUERA DE SERVICIO
+          </div>
+        </div>
+      </div>
+
+      <div
+        class="flex-grow flex flex-col md:grid md:grid-cols-12 md:gap-gutter justify-between"
+      >
+        <!-- Left Column: Stats Cards (Bento Style) -->
+        <div class="md:col-span-4 space-y-gutter pointer-events-auto">
+          <!-- Daily Earnings Card -->
+          <div
+            *ngIf="todayEarnings > 0"
+            class="glass-panel inner-glow p-4 rounded-xl shadow-[0_-5px_20px_rgba(0,0,0,0.3)] flex items-center justify-between"
+          >
+            <div>
+              <p class="font-label-sm text-[10px] text-on-surface/60 uppercase tracking-wider mb-1">
+                GANANCIAS HOY
+              </p>
+              <span class="font-display-xl text-[24px] text-white font-bold">
+                {{ todayEarnings | currency:'$':'symbol':'1.0-0' }}
+              </span>
+            </div>
+            <div class="flex flex-col items-end">
+              <span class="material-symbols-outlined text-primary text-xl" style="color: #c5f6ed">payments</span>
+            </div>
+          </div>
+          <!-- Activity Stats -->
+          <div class="grid grid-cols-2 gap-stack-md">
+            <div class="glass-panel inner-glow p-4 rounded-xl text-center">
+              <span
+                class="material-symbols-outlined text-primary mb-2"
+                style="color: rgb(197, 246, 237)"
+                >local_shipping</span
+              >
+              <p class="font-display-xl text-[24px] text-white">{{ driverTrips }}</p>
+              <p class="font-label-sm text-label-sm text-on-surface/60">
+                Viajes
+              </p>
+            </div>
+            <div class="glass-panel inner-glow p-4 rounded-xl text-center">
+              <span
+                class="material-symbols-outlined text-primary mb-2"
+                style="color: rgb(197, 246, 237)"
+                >star</span
+              >
+              <p class="font-display-xl text-[24px] text-white">{{ driverRating.toFixed(1) }}</p>
+              <p class="font-label-sm text-label-sm text-on-surface/60">
+                Rating
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Spacer for Map Center (Completely clickable map area) -->
+        <div class="hidden md:block md:col-span-4"></div>
+
+        <!-- Right Column: Incoming Request / Action -->
+        <div class="md:col-span-4 flex flex-col justify-end pointer-events-auto">
+          <!-- Incoming Request Card (Pulsing) -->
+          <div
+            *ngIf="isOnline && availableService; else noService"
+            class="glass-panel inner-glow rounded-xl border-white/30 animate-pulse-subtle bg-white/5 relative overflow-hidden group pt-10 px-6 pb-6"
+          >
+            <div class="absolute top-0 right-0 p-4">
+              <div
+                class="bg-primary px-3 py-1 rounded-full text-black font-label-bold text-[10px]"
+                style="background-color: #c5f6ed; color: #000000"
+              >
+                NUEVA SOLICITUD
+              </div>
+            </div>
+            <div class="flex items-center gap-4 mb-6">
+              <div
+                class="w-12 h-12 rounded-full bg-white/10 flex items-center justify-center"
+              >
+                <span
+                  class="material-symbols-outlined text-white"
+                  style="color: rgb(197, 246, 237)"
+                  >person_pin_circle</span
+                >
+              </div>
+              <div>
+                <h3 class="font-headline-md text-headline-md text-white">
+                  {{ availableService.serviceType === 'TRANSPORT' ? 'Transporte'
+                  : 'Envío' }}
+                </h3>
+                <p class="font-label-sm text-label-sm text-on-surface/60">
+                  Solicitud disponible
+                </p>
+              </div>
+            </div>
+            <div class="space-y-3 mb-6">
+              <div class="flex items-center gap-3">
+                <span class="w-2 h-2 rounded-full bg-white"></span>
+                <p class="font-body-md text-body-md text-on-surface truncate">
+                  {{ availableService.pickupAddress }}
+                </p>
+              </div>
+              <div class="flex items-center gap-3">
+                <span class="w-2 h-2 rounded-full border border-white"></span>
+                <p class="font-body-md text-body-md text-on-surface truncate">
+                  {{ availableService.destinationAddress }}
+                </p>
+              </div>
+            </div>
+            <button
+              (click)="onAcceptService(availableService.id)"
+              class="w-full bg-white text-black font-label-bold py-4 rounded-xl active:scale-95 duration-150 transition-transform uppercase tracking-wider"
+              style="background-color: #c5f6ed; color: #000000"
+              [disabled]="isAccepting"
+            >
+              {{ isAccepting ? 'Aceptando...' : 'Aceptar Servicio ($' +
+              availableService.estimatedPrice.toLocaleString() + ')' }}
+            </button>
+          </div>
+
+          <ng-template #noService>
+            <div
+              class="glass-panel inner-glow rounded-xl border-white/10 bg-white/5 relative overflow-hidden group pt-10 px-6 pb-6"
+            >
+              <div class="absolute top-0 right-0 p-4">
+                <div
+                  class="bg-white/10 px-3 py-1 rounded-full text-white/60 font-label-bold text-[10px]"
+                >
+                  {{ isOnline ? 'EN ESPERA' : 'DESCONECTADO' }}
+                </div>
+              </div>
+              <div class="flex items-center gap-4 mb-6">
+                <div
+                  class="w-12 h-12 rounded-full bg-white/5 flex items-center justify-center animate-pulse"
+                >
+                  <span class="material-symbols-outlined text-white/40">
+                    {{ isOnline ? 'hourglass_empty' : 'wifi_off' }}
+                  </span>
+                </div>
+                <div>
+                  <h3 class="font-headline-md text-headline-md text-white/60">
+                    {{ isOnline ? 'Buscando Viajes' : 'Fuera de Servicio' }}
+                  </h3>
+                  <p class="font-label-sm text-label-sm text-on-surface/40">
+                    {{ isOnline ? 'Esperando nuevas solicitudes...' : 'Ponte en línea para recibir viajes' }}
+                  </p>
+                </div>
+              </div>
+              <div class="space-y-3 mb-6 opacity-40">
+                <div class="flex items-center gap-3">
+                  <span class="w-2 h-2 rounded-full bg-white/50"></span>
+                  <p class="font-body-md text-body-md text-on-surface">
+                    {{ isOnline ? 'Buscando punto de partida...' : 'Sin conexión' }}
+                  </p>
+                </div>
+                <div class="flex items-center gap-3">
+                  <span
+                    class="w-2 h-2 rounded-full border border-white/50"
+                  ></span>
+                  <p class="font-body-md text-body-md text-on-surface">
+                    {{ isOnline ? 'Buscando destino...' : 'Sin conexión' }}
+                  </p>
+                </div>
+              </div>
+              <button
+                class="w-full bg-white/10 text-white/40 font-label-bold py-4 rounded-xl cursor-not-allowed uppercase tracking-wider"
+                disabled
+              >
+                {{ isOnline ? 'No hay solicitudes' : 'Conéctate para buscar' }}
+              </button>
+            </div>
+          </ng-template>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- BottomNavBar -->
+  <app-conductor-nav />
+</ion-content>

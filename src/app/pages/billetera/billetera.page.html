@@ -1,0 +1,296 @@
+<ion-content [fullscreen]="true">
+  <!-- TopAppBar -->
+  <header
+    class="fixed top-0 w-full z-50 backdrop-blur-xl border-b border-white/10 bg-surface/10 text-on-surface shadow-2xl shadow-black/50 flex items-center justify-between px-container-margin h-16"
+  >
+    <div class="flex items-center gap-4">
+      <button
+        class="active:scale-95 duration-200 hover:bg-white/5 p-2 rounded-full transition-colors"
+        routerLink="/dashboard-conductor"
+      >
+        <span class="material-symbols-outlined" data-icon="arrow_back"
+          >arrow_back</span
+        >
+      </button>
+      <h1 class="font-headline-md text-headline-md tracking-tight">
+        Billetera
+      </h1>
+    </div>
+    <div class="flex items-center gap-2"></div>
+  </header>
+  <main class="py-24 px-container-margin max-w-2xl mx-auto space-y-stack-lg">
+    <!-- Balance Card -->
+    <section
+      class="glass-panel inner-glow rounded-xl p-stack-lg flex flex-col items-center text-center relative overflow-hidden"
+    >
+      <div
+        class="absolute -top-12 -right-12 w-32 h-32 bg-primary/10 rounded-full blur-3xl"
+      ></div>
+      <p
+        class="font-label-bold text-on-surface/60 uppercase tracking-widest mb-2"
+      >
+        Saldo Disponible
+      </p>
+      <h2 class="font-display-xl text-display-xl text-on-surface">
+        {{ (walletInfo?.balance || 0) | currency:'$':'symbol':'1.0-0' }}
+      </h2>
+      <div
+        class="mt-4 flex items-center gap-2 bg-white/10 px-3 py-1 rounded-full border border-white/5"
+      >
+        <span
+          class="material-symbols-outlined text-sm"
+          [attr.data-icon]="lastUpdateState.icon"
+          [style.color]="lastUpdateState.color"
+          >{{ lastUpdateState.icon }}</span
+        >
+        <span class="font-label-sm" [style.color]="lastUpdateState.color"
+          >{{ lastUpdateState.text }}</span
+        >
+      </div>
+    </section>
+    <!-- Primary Action -->
+    <button
+      class="w-full h-16 bg-white text-black font-label-bold text-lg rounded-xl shadow-xl flex items-center justify-center gap-3 active:scale-95 transition-transform"
+      style="background-color: #c5f6ed; color: #121415"
+      routerLink="/recarga-saldo"
+    >
+      <span class="material-symbols-outlined" data-icon="account_balance_wallet"
+        >account_balance_wallet</span
+      >
+      Recargar Saldo
+    </button>
+    <!-- Quick Stats Grid -->
+    <div class="grid grid-cols-2 gap-stack-md">
+      <div class="glass-panel inner-glow p-stack-md rounded-xl">
+        <p class="font-label-sm text-on-surface/50 mb-1">Total En Recargas</p>
+        <p class="font-headline-md text-headline-md">
+          {{ (walletInfo?.totalRecharges || 0) | currency:'$':'symbol':'1.0-0'
+          }}
+        </p>
+      </div>
+      <div class="glass-panel inner-glow p-stack-md rounded-xl">
+        <p class="font-label-sm text-on-surface/50 mb-1">Última Recarga</p>
+        <p class="font-headline-md text-headline-md text-on-surface/80">
+          {{ (walletInfo?.lastRecharge?.amount || 0) |
+          currency:'$':'symbol':'1.0-0' }}
+        </p>
+      </div>
+    </div>
+    <!-- Segment Control -->
+    <div class="flex gap-2 p-1 bg-white/5 border border-white/10 rounded-xl">
+      <button
+        (click)="activeTab = 'movements'"
+        [class]="activeTab === 'movements' ? 'flex-1 py-3 text-sm font-semibold bg-white/10 rounded-lg text-on-surface shadow-md transition-all active:scale-98' : 'flex-1 py-3 text-sm text-on-surface/50 hover:text-on-surface transition-all active:scale-98'"
+      >
+        Movimientos
+      </button>
+      <button
+        (click)="activeTab = 'recharges'"
+        [class]="activeTab === 'recharges' ? 'flex-1 py-3 text-sm font-semibold bg-white/10 rounded-lg text-on-surface shadow-md transition-all active:scale-98' : 'flex-1 py-3 text-sm text-on-surface/50 hover:text-on-surface transition-all active:scale-98'"
+      >
+        Solicitudes de Recarga
+      </button>
+    </div>
+
+    <!-- Movements List -->
+    <section *ngIf="activeTab === 'movements'" class="space-y-stack-md">
+      <div class="space-y-stack-sm">
+        <div
+          *ngIf="movements.length === 0"
+          class="text-center py-8 text-on-surface/50 font-body-md"
+        >
+          No tienes movimientos contables registrados.
+        </div>
+        <div
+          *ngFor="let movement of movements"
+          class="glass-panel inner-glow p-gutter rounded-xl flex flex-col gap-2 group active:bg-white/5 transition-colors"
+        >
+          <div class="flex items-center justify-between w-full">
+            <div class="flex items-center gap-4">
+              <div
+                class="w-12 h-12 rounded-full bg-white/5 border border-white/10 flex items-center justify-center"
+              >
+                <span
+                  class="material-symbols-outlined"
+                  [style.color]="movement.type === 'RECHARGE' ? '#c5f6ed' : (movement.type === 'COMMISSION_DISCOUNT' ? '#ffb0b0' : '#ffd54f')"
+                >
+                  {{ movement.type === 'RECHARGE' ? 'add_circle' :
+                  (movement.type === 'COMMISSION_DISCOUNT' ? 'price_check' :
+                  'build') }}
+                </span>
+              </div>
+              <div>
+                <p class="font-label-bold text-on-surface">
+                  {{ movement.type === 'RECHARGE' ? 'Recarga Aprobada' :
+                  (movement.type === 'COMMISSION_DISCOUNT' ? 'Comisión de Viaje'
+                  : 'Ajuste de Saldo') }}
+                </p>
+                <p
+                  class="text-xs text-on-surface/60 max-w-[180px] truncate md:max-w-none"
+                >
+                  {{ movement.description }}
+                </p>
+                <p class="font-label-sm text-on-surface/30">
+                  {{ movement.createdAt | date:'dd MMM, hh:mm a' }}
+                </p>
+              </div>
+            </div>
+            <div class="text-right">
+              <p
+                class="font-label-bold text-md"
+                [style.color]="movement.type === 'RECHARGE' ? '#c5f6ed' : '#ffb0b0'"
+              >
+                {{ movement.type === 'RECHARGE' ? '+' : '-' }}{{ movement.amount
+                | currency:'$':'symbol':'1.0-0' }}
+              </p>
+              <p class="font-label-sm text-on-surface/30">
+                Saldo: {{ movement.newBalance | currency:'$':'symbol':'1.0-0' }}
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Recharges List -->
+    <section *ngIf="activeTab === 'recharges'" class="space-y-stack-md">
+      <div class="space-y-stack-sm">
+        <div
+          *ngIf="recharges.length === 0"
+          class="text-center py-8 text-on-surface/50 font-body-md"
+        >
+          No tienes solicitudes de recarga registradas.
+        </div>
+        <div
+          *ngFor="let recharge of recharges"
+          class="glass-panel inner-glow p-gutter rounded-xl flex flex-col gap-2 group active:bg-white/5 transition-colors"
+        >
+          <div class="flex items-center justify-between w-full">
+            <div class="flex items-center gap-4">
+              <div
+                class="w-12 h-12 rounded-full bg-white/5 border border-white/10 flex items-center justify-center"
+              >
+                <span
+                  class="material-symbols-outlined"
+                  [ngClass]="{
+                    'text-green-400': recharge.status === 'APPROVED',
+                    'text-amber-400': recharge.status === 'PENDING',
+                    'text-error': recharge.status === 'REJECTED'
+                  }"
+                  [style.color]="recharge.status === 'APPROVED' ? '#c5f6ed' : (recharge.status === 'PENDING' ? '#ffd54f' : '#ffb0b0')"
+                >
+                  {{ recharge.status === 'APPROVED' ? 'check_circle' :
+                  (recharge.status === 'PENDING' ? 'schedule' : 'cancel') }}
+                </span>
+              </div>
+              <div>
+                <p class="font-label-bold text-on-surface">
+                  {{ recharge.paymentMethod?.name ||
+                  recharge.paymentMethod?.entity || 'Transferencia Bancaria' }}
+                </p>
+                <p class="font-label-sm text-on-surface/50">
+                  {{ recharge.createdAt | date:'dd MMM, hh:mm a' }}
+                </p>
+                <p
+                  class="text-[10px] text-on-surface/40"
+                  *ngIf="recharge.paymentReference"
+                >
+                  Ref: {{ recharge.paymentReference }}
+                </p>
+              </div>
+            </div>
+            <div class="text-right">
+              <p
+                class="font-label-bold"
+                [ngClass]="{
+                  'text-green-400': recharge.status === 'APPROVED',
+                  'text-amber-400': recharge.status === 'PENDING',
+                  'text-error': recharge.status === 'REJECTED'
+                }"
+                [style.color]="recharge.status === 'APPROVED' ? '#c5f6ed' : (recharge.status === 'PENDING' ? '#ffd54f' : '#ffb0b0')"
+              >
+                +{{ recharge.amount | currency:'COP':'symbol':'1.0-0' }}
+              </p>
+              <p class="font-label-sm text-on-surface/30">
+                {{ recharge.status === 'APPROVED' ? 'Aprobada' :
+                (recharge.status === 'PENDING' ? 'Pendiente' : 'Rechazada') }}
+              </p>
+            </div>
+          </div>
+          <!-- Rejection Reason / Admin Notes -->
+          <div
+            *ngIf="recharge.status === 'REJECTED' && recharge.adminNotes"
+            class="text-xs text-error/80 bg-error/5 p-2 rounded border border-error/10 mt-1"
+          >
+            <span class="font-bold block mb-0.5">Motivo del rechazo:</span>
+            {{ recharge.adminNotes }}
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+  <!-- BottomNavBar -->
+  <app-conductor-nav />
+  <!-- Interactive Layer: Particle Background Simulation -->
+  <div
+    class="fixed inset-0 pointer-events-none opacity-20 -z-10 overflow-hidden"
+  >
+    <div class="w-full h-full" id="particle-container">
+      <div
+        class="absolute bg-white rounded-full blur-xl"
+        style="
+          width: 149.794px;
+          height: 149.794px;
+          left: 11.0745%;
+          top: 36.389%;
+          transition: 35.5555s linear;
+          transform: translate(-95.9472px, 38.0958px);
+        "
+      ></div>
+      <div
+        class="absolute bg-white rounded-full blur-xl"
+        style="
+          width: 131.802px;
+          height: 131.802px;
+          left: 42.477%;
+          top: 11.9947%;
+          transition: 35.8931s linear;
+          transform: translate(60.0425px, 47.4px);
+        "
+      ></div>
+      <div
+        class="absolute bg-white rounded-full blur-xl"
+        style="
+          width: 190.251px;
+          height: 190.251px;
+          left: 61.7599%;
+          top: 53.4833%;
+          transition: 24.033s linear;
+          transform: translate(19.5991px, 80.1408px);
+        "
+      ></div>
+      <div
+        class="absolute bg-white rounded-full blur-xl"
+        style="
+          width: 222.344px;
+          height: 222.344px;
+          left: 62.1906%;
+          top: 41.4907%;
+          transition: 27.5993s linear;
+          transform: translate(40.2189px, 57.5345px);
+        "
+      ></div>
+      <div
+        class="absolute bg-white rounded-full blur-xl"
+        style="
+          width: 128.147px;
+          height: 128.147px;
+          left: 16.7624%;
+          top: 35.9891%;
+          transition: 29.4747s linear;
+          transform: translate(-11.0806px, 65.0353px);
+        "
+      ></div>
+    </div>
+  </div>
+</ion-content>

@@ -1,0 +1,428 @@
+<ion-content [fullscreen]="true">
+  <div
+    class="fixed -top-1/2 -left-1/2 w-[200%] h-[200%] bg-[radial-gradient(circle,rgba(197,246,237,0.03)_0%,transparent_70%)] pointer-events-none z-0"
+  ></div>
+  <!-- TopAppBar -->
+  <app-header title="Mi Perfil" [avatarUrl]="userPhotoUrl" />
+
+  <main class="pt-24 pb-28 px-container-margin space-y-stack-lg relative z-10">
+    <!-- Profile Feedback -->
+    <div
+      *ngIf="profileSuccessMessage"
+      class="p-4 rounded-xl bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 text-sm font-medium flex items-center gap-2"
+    >
+      <span class="material-symbols-outlined text-emerald-400"
+        >check_circle</span
+      >
+      {{ profileSuccessMessage }}
+    </div>
+
+    <!-- Profile Hero Section -->
+    <section
+      class="flex flex-col items-center text-center space-y-stack-sm pt-4"
+    >
+      <div class="relative group">
+        <div
+          class="w-24 h-24 rounded-full overflow-hidden border-2 border-primary/50 p-1"
+        >
+          <img
+            *ngIf="userPhotoUrl"
+            alt="Profile Large"
+            class="w-full h-full object-cover rounded-full"
+            [src]="userPhotoUrl"
+          />
+          <div
+            *ngIf="!userPhotoUrl"
+            class="w-full h-full rounded-full bg-white/10 flex items-center justify-center"
+          >
+            <span class="material-symbols-outlined text-[#c5f6ed] text-[44px]"
+              >person</span
+            >
+          </div>
+        </div>
+        <button
+          (click)="openEditProfile('name')"
+          class="absolute bottom-0 right-0 bg-primary text-on-primary w-8 h-8 rounded-full flex items-center justify-center shadow-lg active:scale-90 transition-transform"
+        >
+          <span class="material-symbols-outlined text-[18px]" data-icon="edit"
+            >edit</span
+          >
+        </button>
+      </div>
+      <div>
+        <h2 class="font-headline-md text-headline-md text-on-surface">
+          {{ fullName }}
+        </h2>
+        <p class="font-body-md text-on-surface-variant/70">{{ userEmail }}</p>
+      </div>
+    </section>
+    <!-- Bento Grid Sections -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-stack-md">
+      <!-- Datos Personales -->
+      <div class="glass-panel rounded-xl p-stack-md space-y-stack-md">
+        <div class="flex items-center gap-2 mb-2">
+          <span
+            class="material-symbols-outlined text-primary"
+            data-icon="person"
+            >person</span
+          >
+          <h3
+            class="font-label-bold text-label-bold uppercase tracking-wider text-on-surface-variant"
+          >
+            Datos Personales
+          </h3>
+        </div>
+        <div class="space-y-3">
+          <button
+            (click)="openEditProfile('name')"
+            class="w-full flex items-center justify-between p-3 rounded-lg bg-white/5 hover:bg-white/10 transition-colors group"
+          >
+            <div class="text-left">
+              <p class="text-label-sm text-on-surface-variant/60">
+                Nombre completo
+              </p>
+              <p class="font-body-md text-on-surface">{{ fullName }}</p>
+            </div>
+            <span
+              class="material-symbols-outlined text-[#c5f6ed] group-hover:translate-x-1 transition-transform"
+              data-icon="edit"
+              >edit</span
+            >
+          </button>
+          <button
+            (click)="openEditProfile('phone')"
+            class="w-full flex items-center justify-between p-3 rounded-lg bg-white/5 hover:bg-white/10 transition-colors group"
+          >
+            <div class="text-left">
+              <p class="text-label-sm text-on-surface-variant/60">Teléfono</p>
+              <p class="font-body-md text-on-surface">{{ userPhone }}</p>
+            </div>
+            <span
+              class="material-symbols-outlined text-[#c5f6ed] group-hover:translate-x-1 transition-transform"
+              data-icon="edit"
+              >edit</span
+            >
+          </button>
+          <div
+            class="w-full flex items-center justify-between p-3 rounded-lg bg-white/5"
+          >
+            <div class="text-left">
+              <p class="text-label-sm text-on-surface-variant/60">
+                Correo electrónico
+              </p>
+              <p class="font-body-md text-on-surface">{{ userEmail }}</p>
+            </div>
+            <span
+              class="material-symbols-outlined text-on-surface-variant/30"
+              data-icon="lock"
+              >lock</span
+            >
+          </div>
+        </div>
+      </div>
+      <!-- Mis Direcciones -->
+      <div class="glass-panel rounded-xl p-stack-md space-y-stack-md">
+        <div class="flex items-center justify-between mb-2">
+          <div class="flex items-center gap-2">
+            <span class="material-symbols-outlined text-primary" data-icon="map"
+              >map</span
+            >
+            <h3
+              class="font-label-bold text-label-bold uppercase tracking-wider text-on-surface-variant"
+            >
+              Mis Direcciones
+            </h3>
+          </div>
+          <button
+            (click)="onAddLocation()"
+            class="text-primary font-label-bold text-label-sm active:scale-95 transition-transform"
+          >
+            AGREGAR
+          </button>
+        </div>
+        <!-- Loading -->
+        <div *ngIf="isLoadingAddresses" class="flex justify-center py-4">
+          <span class="material-symbols-outlined text-zinc-500 animate-spin"
+            >sync</span
+          >
+        </div>
+        <!-- Error -->
+        <div
+          *ngIf="addressesError && !isLoadingAddresses"
+          class="text-rose-400 text-xs py-2"
+        >
+          {{ addressesError }}
+        </div>
+        <!-- Empty -->
+        <div
+          *ngIf="!isLoadingAddresses && !addressesError && addresses.length === 0"
+          class="text-zinc-600 text-xs py-3 text-center"
+        >
+          No tienes direcciones guardadas aún.
+        </div>
+        <!-- Address list -->
+        <div class="space-y-3">
+          <div
+            *ngFor="let addr of addresses"
+            class="flex items-center gap-4 p-3 rounded-lg bg-white/5"
+          >
+            <div
+              class="w-10 h-10 rounded-full bg-white/10 flex items-center justify-center flex-shrink-0"
+            >
+              <span class="material-symbols-outlined text-on-surface"
+                >{{ getAddressIcon(addr.type) }}</span
+              >
+            </div>
+            <div class="flex-1 min-w-0">
+              <p class="font-label-bold text-on-surface">
+                {{ addr.alias || getAddressLabel(addr.type) }}
+              </p>
+              <p class="text-label-sm text-on-surface-variant/60 truncate">
+                {{ addr.addressLine || 'Sin dirección' }}
+              </p>
+            </div>
+            <div class="flex gap-1">
+              <button
+                (click)="onEditLocation(addr)"
+                class="material-symbols-outlined text-on-surface-variant/40 active:scale-90 transition-transform"
+              >
+                edit
+              </button>
+              <button
+                (click)="onDeleteLocation(addr.id)"
+                class="material-symbols-outlined text-rose-500/60 active:scale-90 transition-transform"
+              >
+                delete
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <!-- Configuración (opciones sin flujo comentadas temporalmente)
+            <div class="glass-panel rounded-xl p-stack-md space-y-stack-md md:col-span-2">
+                <div class="flex items-center gap-2 mb-2">
+                    <span class="material-symbols-outlined text-primary" data-icon="settings">settings</span>
+                    <h3 class="font-label-bold text-label-bold uppercase tracking-wider text-on-surface-variant">
+                        Configuración</h3>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <button
+                        class="flex gap-4 p-4 rounded-lg bg-white/5 hover:bg-white/10 transition-all border border-white/5 active:scale-[0.98] flex-row items-center">
+                        <span class="material-symbols-outlined text-on-surface"
+                            data-icon="notifications">notifications</span>
+                        <div class="text-left">
+                            <p class="font-label-bold text-on-surface">Notificaciones</p>
+                            <p class="text-[11px] text-on-surface-variant/60">Push, Email, SMS</p>
+                        </div>
+                    </button>
+                    <button
+                        class="flex flex-row items-center gap-4 p-4 rounded-lg bg-white/5 hover:bg-white/10 transition-all border border-white/5 active:scale-[0.98]">
+                        <span class="material-symbols-outlined text-on-surface" data-icon="security">security</span>
+                        <div class="text-left">
+                            <p class="font-label-bold text-on-surface">Seguridad</p>
+                            <p class="text-[11px] text-on-surface-variant/60">Contraseña</p>
+                        </div>
+                    </button>
+                </div>
+            </div>
+            -->
+    </div>
+    <!-- Logout Section -->
+    <div class="pt-4 pb-12">
+      <button
+        (click)="onLogout()"
+        class="w-full flex items-center justify-center gap-2 p-4 rounded-xl border border-error/30 text-error hover:bg-error/10 transition-colors font-label-bold active:scale-95"
+      >
+        <span class="material-symbols-outlined" data-icon="logout">logout</span>
+        Cerrar Sesión
+      </button>
+      <div class="text-center mt-4">
+        <a
+          href="https://movexcolombia.netlify.app/eliminar-cuenta"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="text-xs text-rose-400/80 hover:text-rose-300 underline underline-offset-4"
+        >
+          Solicitar eliminación de cuenta y datos
+        </a>
+      </div>
+      <p class="text-center text-label-sm text-on-surface-variant/40 mt-6">
+        Versión 1.0.2 (Nariño Movex)
+      </p>
+    </div>
+  </main>
+
+  <!-- BottomNavBar -->
+  <app-cliente-nav />
+
+  <!-- Edit Profile Modal -->
+  <div
+    *ngIf="showEditProfileModal"
+    class="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm"
+  >
+    <div
+      class="bg-[#1a1d23] border border-white/10 rounded-2xl p-6 w-full max-w-md shadow-2xl space-y-4"
+    >
+      <div
+        class="flex justify-between items-center pb-2 border-b border-white/10"
+      >
+        <h3 class="font-headline-md text-lg font-bold text-white">
+          {{ editField === 'name' ? 'Editar Nombre' : 'Editar Teléfono' }}
+        </h3>
+        <button
+          (click)="closeEditProfile()"
+          class="text-white/60 hover:text-white"
+        >
+          <span class="material-symbols-outlined">close</span>
+        </button>
+      </div>
+
+      <div
+        *ngIf="profileErrorMessage"
+        class="p-3 rounded-xl bg-red-500/20 border border-red-500/40 text-red-300 text-xs font-medium"
+      >
+        {{ profileErrorMessage }}
+      </div>
+
+      <div *ngIf="editField === 'name'" class="space-y-3">
+        <div>
+          <label class="text-xs text-on-surface-variant block mb-1"
+            >Nombre</label
+          >
+          <input
+            [(ngModel)]="editFirstName"
+            placeholder="Tu nombre"
+            class="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white focus:border-primary outline-none"
+          />
+        </div>
+        <div>
+          <label class="text-xs text-on-surface-variant block mb-1"
+            >Apellido</label
+          >
+          <input
+            [(ngModel)]="editLastName"
+            placeholder="Tu apellido"
+            class="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white focus:border-primary outline-none"
+          />
+        </div>
+      </div>
+
+      <div *ngIf="editField === 'phone'" class="space-y-3">
+        <div>
+          <label class="text-xs text-on-surface-variant block mb-1"
+            >Número de celular (+57)</label
+          >
+          <input
+            [(ngModel)]="editPhone"
+            placeholder="+57 300 000 0000"
+            class="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white focus:border-primary outline-none"
+          />
+        </div>
+      </div>
+
+      <div class="flex gap-3 pt-4">
+        <button
+          (click)="closeEditProfile()"
+          class="flex-1 py-3 rounded-xl border border-white/10 text-white font-medium hover:bg-white/5"
+        >
+          Cancelar
+        </button>
+        <button
+          (click)="saveProfileEdit()"
+          [disabled]="isSavingProfile"
+          class="flex-1 py-3 rounded-xl font-bold bg-[#c5f6ed] text-[#121415] hover:brightness-110 disabled:opacity-50"
+        >
+          {{ isSavingProfile ? 'Guardando...' : 'Guardar' }}
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Address Modal Sheet -->
+  <div
+    *ngIf="showAddressModal"
+    class="fixed inset-0 z-[100] flex items-end justify-center"
+  >
+    <!-- Backdrop -->
+    <div
+      class="absolute inset-0 bg-black/60 backdrop-blur-sm"
+      (click)="onCancelModal()"
+    ></div>
+    <!-- Sheet -->
+    <div
+      class="relative w-full max-w-lg bg-zinc-900 border border-white/10 rounded-t-3xl p-6 pb-10 space-y-4 z-10"
+    >
+      <div class="flex items-center justify-between">
+        <h3
+          class="font-label-bold text-on-surface uppercase tracking-wider text-sm"
+        >
+          {{ isEditMode ? 'Editar Dirección' : 'Agregar Dirección' }}
+        </h3>
+        <button
+          (click)="onCancelModal()"
+          class="material-symbols-outlined text-zinc-500 hover:text-white active:scale-90"
+        >
+          close
+        </button>
+      </div>
+      <!-- Type selector -->
+      <div class="grid grid-cols-4 gap-2">
+        <button
+          *ngFor="let t of addressTypes"
+          (click)="addressModal.type = t"
+          [ngClass]="addressModal.type === t ? 'border-[#C5F6ED]' : 'border-white/5'"
+          class="flex flex-col items-center gap-1 p-3 rounded-xl bg-white/5 border active:scale-95 transition-all"
+        >
+          <span
+            class="material-symbols-outlined text-[20px]"
+            [ngClass]="{ 'text-[#C5F6ED]': addressModal.type === t }"
+            >{{ getAddressIcon(t) }}</span
+          >
+          <span class="text-[10px] text-zinc-400"
+            >{{ getAddressLabel(t) }}</span
+          >
+        </button>
+      </div>
+      <!-- Alias -->
+      <div>
+        <label class="text-zinc-500 text-xs block mb-1">Nombre / Alias</label>
+        <input
+          [(ngModel)]="addressModal.alias"
+          type="text"
+          placeholder="Ej: Mi Casa"
+          class="w-full bg-white/5 border border-white/10 rounded-lg px-4 py-2.5 text-sm text-white placeholder-zinc-600 focus:outline-none focus:border-white/30"
+        />
+      </div>
+      <!-- Address line -->
+      <div>
+        <label class="text-zinc-500 text-xs block mb-1">Dirección *</label>
+        <input
+          [(ngModel)]="addressModal.addressLine"
+          type="text"
+          placeholder="Ej: Carrera 23 #45-12"
+          class="w-full bg-white/5 border border-white/10 rounded-lg px-4 py-2.5 text-sm text-white placeholder-zinc-600 focus:outline-none focus:border-white/30"
+        />
+      </div>
+      <!-- Use current location toggle -->
+      <label class="flex items-center gap-3 cursor-pointer">
+        <input
+          type="checkbox"
+          [(ngModel)]="addressModal.useCurrentLocation"
+          class="accent-primary w-4 h-4"
+        />
+        <span class="text-zinc-300 text-sm"
+          >Usar mi ubicación actual como coordenadas</span
+        >
+      </label>
+      <!-- Save -->
+      <button
+        (click)="onSaveModal()"
+        [disabled]="isSavingAddress || !addressModal.addressLine.trim()"
+        class="w-full py-3 rounded-xl font-bold bg-[#c5f6ed] text-zinc-950 active:scale-[0.98] transition-all disabled:opacity-50"
+      >
+        {{ isSavingAddress ? 'Guardando...' : (isEditMode ? 'Guardar Cambios' :
+        'Agregar Dirección') }}
+      </button>
+    </div>
+  </div>
+</ion-content>

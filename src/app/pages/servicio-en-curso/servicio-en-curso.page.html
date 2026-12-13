@@ -1,0 +1,236 @@
+<ion-content [fullscreen]="true">
+  <!-- Map Background Section -->
+  <div class="map-container overflow-hidden">
+    <div #mapaContainer id="mapa-container" class="w-full h-full"></div>
+  </div>
+  <!-- Top AppBar (from JSON Guidance) -->
+  <header
+    class="fixed top-0 w-full z-50 bg-surface/10 backdrop-blur-[20px] text-on-surface border-b border-white/10 shadow-[0_40px_-10px_rgba(0,0,0,0.5)] flex justify-between items-center px-container-margin py-stack-md"
+  >
+    <div class="flex items-center gap-3">
+      <!-- Botón menú hamburguesa comentado temporalmente
+      <span class="material-symbols-outlined text-on-surface" data-icon="menu"
+        >menu</span
+      >
+      -->
+      <h1
+        class="font-display-xl text-[24px] leading-tight tracking-tighter text-on-surface"
+      >
+        MOVEX
+      </h1>
+    </div>
+    <div class="flex items-center gap-4">
+      <div
+        class="w-10 h-10 rounded-full bg-white/10 border border-white/20 flex items-center justify-center"
+      >
+        <span class="material-symbols-outlined text-[#c5f6ed] text-[22px]"
+          >person</span
+        >
+      </div>
+    </div>
+  </header>
+  <!-- UI Overlay Elements -->
+  <main class="relative z-10 w-full flex flex-col justify-between pt-24 pb-6">
+    <!-- Top Status Card -->
+    <div class="px-2 animate-fade-in-down">
+      <div
+        class="glass-panel inner-glow rounded-xl p-4 flex items-center justify-between gap-4"
+      >
+        <div class="flex flex-col">
+          <div class="flex items-center gap-2 mb-1">
+            <span
+              class="w-2 h-2 rounded-full bg-white animate-pulse"
+              style="background-color: #c5f6ed"
+            ></span>
+            <span
+              class="font-label-bold text-label-bold text-white uppercase tracking-widest opacity-80"
+              >{{ activeService?.status === 'ACCEPTED' ? 'Recogiendo Cliente' :
+              'En camino al destino' }}</span
+            >
+          </div>
+          <p
+            class="font-body-md text-body-md text-on-surface font-semibold truncate max-w-[250px]"
+            [title]="(activeService?.status === 'ACCEPTED' ? activeService?.pickupAddress : activeService?.destinationAddress) || ''"
+          >
+            {{ activeService?.status === 'ACCEPTED' ?
+            activeService?.pickupAddress : activeService?.destinationAddress }}
+          </p>
+        </div>
+        <!-- SOS Button -->
+        <button
+          class="bg-error/20 border border-error/40 w-12 h-12 rounded-full flex items-center justify-center text-error hover:scale-110 active:scale-95 transition-all"
+          routerLink="/finalizacion-viaje-ajustado"
+        >
+          <span
+            class="material-symbols-outlined"
+            data-icon="emergency_home"
+            style="font-variation-settings: 'FILL' 1"
+            >emergency_home</span
+          >
+        </button>
+      </div>
+    </div>
+    <!-- Bottom Trip Info Panel -->
+    <div
+      class="px-2 w-full fixed bottom-0"
+      style="
+        transform: translateY(10px);
+        transition: 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+        opacity: 1;
+      "
+    >
+      <div
+        class="glass-panel inner-glow rounded-[2rem] p-6 pb-8 shadow-2xl relative"
+      >
+        <!-- Drag Handle -->
+        <div class="w-12 h-1 bg-white/20 rounded-full mx-auto mb-6"></div>
+        <!-- ETA & Distance Row -->
+        <div
+          class="flex justify-between items-end mb-8 border-b border-white/5 pb-6"
+        >
+          <div>
+            <p class="font-label-sm text-label-sm text-on-surface-variant mb-1">
+              Llegada estimada
+            </p>
+            <h2 class="font-headline-lg text-headline-lg text-white">
+              {{ routeDuration || '-- min' }}
+              <span class="font-body-md text-body-md opacity-40"
+                >/ {{ routeDistance || '-- km' }}</span
+              >
+            </h2>
+          </div>
+          <div class="text-right">
+            <div class="flex items-center gap-1 text-on-surface">
+              <span
+                class="material-symbols-outlined text-[18px]"
+                data-icon="navigation"
+                style="color: rgb(197, 246, 237)"
+                >navigation</span
+              >
+              <span class="font-label-bold text-label-bold">En Ruta</span>
+            </div>
+          </div>
+        </div>
+        <!-- Passenger Info -->
+        <div class="flex items-center justify-between mb-8">
+          <div class="flex items-center gap-4">
+            <div class="relative">
+              <div
+                class="w-14 h-14 rounded-full border-2 border-white/30 overflow-hidden bg-white/10 flex items-center justify-center"
+              >
+                <img
+                  *ngIf="activeService?.customer?.profilePhotoUrl"
+                  alt="Passenger"
+                  class="w-full h-full object-cover"
+                  data-alt="A close-up portrait of a young adult male passenger with a warm smile and approachable look."
+                  [src]="activeService?.customer?.profilePhotoUrl"
+                />
+                <span
+                  *ngIf="!activeService?.customer?.profilePhotoUrl"
+                  class="material-symbols-outlined text-[#c5f6ed] text-[28px]"
+                  >person</span
+                >
+              </div>
+              <div
+                class="absolute -bottom-1 -right-1 bg-white text-black text-[10px] font-bold px-1.5 py-0.5 rounded-full flex items-center gap-0.5"
+                style="background-color: #c5f6ed"
+              >
+                5.0
+                <span
+                  class="material-symbols-outlined text-[10px]"
+                  data-icon="star"
+                  style="font-variation-settings: 'FILL' 1"
+                  >star</span
+                >
+              </div>
+            </div>
+            <div>
+              <h3 class="font-body-lg text-body-lg text-white font-bold">
+                {{ activeService?.customer?.firstName }} {{
+                activeService?.customer?.lastName }}
+              </h3>
+              <p
+                class="font-label-sm text-label-sm text-on-surface-variant truncate max-w-[200px]"
+                [title]="activeService?.pickupAddress || ''"
+              >
+                Origen: {{ activeService?.pickupAddress }}
+              </p>
+              <p
+                *ngIf="activeService?.referenceNotes"
+                class="font-label-sm text-label-sm text-on-surface-variant truncate max-w-[200px]"
+                [title]="activeService?.referenceNotes"
+              >
+                Nota: {{ activeService?.referenceNotes }}
+              </p>
+            </div>
+          </div>
+          <div class="flex gap-2">
+            <a
+              class="w-12 h-12 glass-panel flex items-center justify-center rounded-xl hover:bg-white/10 transition-colors active:scale-95"
+              [href]="activeService?.customer?.phone ? 'tel:' + activeService?.customer?.phone : null"
+            >
+              <span
+                class="material-symbols-outlined text-white"
+                data-icon="call"
+                style="color: rgb(197, 246, 237)"
+                >call</span
+              >
+            </a>
+            <button
+              class="w-12 h-12 glass-panel flex items-center justify-center rounded-xl hover:bg-white/10 transition-colors active:scale-95 relative"
+            >
+              <span
+                class="material-symbols-outlined text-white"
+                data-icon="chat"
+                style="color: rgb(197, 246, 237)"
+                >chat</span
+              >
+              <span
+                class="absolute top-2 right-2 w-2.5 h-2.5 bg-white border-2 border-surface rounded-full"
+                style="background-color: #c5f6ed"
+              ></span>
+            </button>
+          </div>
+        </div>
+        <button
+          (click)="onActionClick()"
+          [disabled]="isSubmitting"
+          class="w-full h-16 bg-white text-black rounded-2xl flex items-center justify-center gap-3 font-headline-md text-headline-md transition-all active:scale-[0.98] group overflow-hidden relative"
+          style="background-color: #c5f6ed"
+        >
+          <span class="relative z-10">
+            {{ isSubmitting ? (activeService?.status === 'ACCEPTED' ?
+            'Iniciando...' : 'Finalizando...') : (activeService?.status ===
+            'ACCEPTED' ? 'Iniciar Viaje' : 'Finalizar Viaje') }}
+          </span>
+          <span
+            class="material-symbols-outlined relative z-10 group-hover:translate-x-1 transition-transform"
+            data-icon="arrow_forward"
+            >arrow_forward</span
+          >
+          <!-- Subtle visual indicator of finality -->
+          <div
+            class="absolute bottom-0 left-0 h-1 bg-black/10 w-full origin-left"
+          ></div>
+        </button>
+      </div>
+    </div>
+  </main>
+  <!-- Interactive Layer / Floating Elements -->
+  <div class="fixed right-4 z-20 flex flex-col gap-4">
+    <button
+      (click)="centerMapOnDriver()"
+      class="w-12 h-12 glass-panel rounded-full flex items-center justify-center text-white shadow-lg active:scale-90 transition-transform"
+    >
+      <span class="material-symbols-outlined" data-icon="my_location"
+        >my_location</span
+      >
+    </button>
+    <button
+      class="w-12 h-12 glass-panel rounded-full flex items-center justify-center text-white shadow-lg active:scale-90 transition-transform"
+    >
+      <span class="material-symbols-outlined" data-icon="layers">layers</span>
+    </button>
+  </div>
+  <!-- Micro-interaction Scripts -->
+</ion-content>

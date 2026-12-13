@@ -1,0 +1,244 @@
+<ion-content [fullscreen]="true">
+  <!-- TopAppBar (Based on Shared Components) -->
+  <header
+    class="fixed top-0 w-full z-50 bg-surface/10 dark:bg-surface/10 backdrop-blur-xl border-b border-white/10 shadow-2xl shadow-black/50 flex items-center justify-between px-container-margin h-16"
+  >
+    <div class="flex items-center gap-4">
+      <button
+        aria-label="Back"
+        class="active:scale-95 duration-200 hover:bg-white/5 p-2 rounded-full transition-colors"
+        routerLink="/recarga-saldo"
+      >
+        <span class="material-symbols-outlined text-primary">arrow_back</span>
+      </button>
+      <h1 class="font-headline-md text-headline-md text-on-surface">
+        Subir Comprobante
+      </h1>
+    </div>
+    <div class="w-10"></div>
+    <!-- Spacer for center-ish alignment -->
+  </header>
+  <main class="pt-24 px-container-margin space-y-stack-lg max-w-lg mx-auto">
+    <!-- Amount Selection -->
+    <section class="space-y-stack-md">
+      <h2
+        class="font-label-bold text-on-surface/70 uppercase tracking-widest text-[10px]"
+      >
+        Selecciona el monto
+      </h2>
+      <div class="grid grid-cols-2 gap-stack-sm">
+        <button
+          *ngFor="let preset of amountPresets"
+          (click)="selectPreset(preset)"
+          [ngClass]="selectedAmount === preset ? 'selected-pill border-transparent' : 'border-white/10'"
+          class="glass-card-interactive border rounded-xl py-4 flex flex-col items-center justify-center"
+        >
+          <span
+            [ngClass]="selectedAmount === preset ? '' : 'text-on-surface'"
+            class="font-headline-md"
+            >{{ preset | currency:'$':'symbol':'1.0-0' }}</span
+          >
+        </button>
+      </div>
+      <div
+        class="glass-card-interactive border border-white/10 rounded-xl p-4 flex items-center gap-4"
+      >
+        <span class="material-symbols-outlined text-primary">payments</span>
+        <input
+          class="bg-transparent border-none focus:ring-0 text-on-surface font-headline-md w-full placeholder:text-on-surface/20"
+          placeholder="Otro monto"
+          type="number"
+          [(ngModel)]="customAmount"
+          (input)="onCustomAmountChange()"
+          (focus)="onCustomAmountChange()"
+        />
+      </div>
+    </section>
+
+    <!-- Bank Selection -->
+    <section class="space-y-stack-md">
+      <h2
+        class="font-label-bold text-on-surface/70 uppercase tracking-widest text-[10px]"
+      >
+        Entidad Bancaria
+      </h2>
+      <div class="flex flex-col gap-stack-sm">
+        <div
+          *ngIf="paymentMethods.length === 0"
+          class="text-on-surface/50 font-body-sm py-2"
+        >
+          Cargando entidades bancarias...
+        </div>
+
+        <div
+          *ngIf="!paymentMethods"
+          class="text-on-surface/50 font-body-sm py-2"
+        >
+          No hay entidades bancarias.
+        </div>
+
+        <label
+          class="relative cursor-pointer"
+          *ngFor="let method of paymentMethods"
+        >
+          <input
+            class="sr-only peer"
+            name="bank"
+            type="radio"
+            [value]="method.id"
+            [(ngModel)]="selectedMethodId"
+          />
+          <div
+            class="glass-card-interactive border border-white/10 peer-checked:border-primary peer-checked:bg-primary/10 rounded-xl p-4 flex items-center justify-between"
+          >
+            <div class="flex items-center gap-4">
+              <div
+                class="w-10 h-10 rounded-lg bg-surface-container flex items-center justify-center border border-white/5"
+              >
+                <span class="material-symbols-outlined text-primary"
+                  >account_balance</span
+                >
+              </div>
+              <div>
+                <p class="font-label-bold text-on-surface">{{ method.name }}</p>
+                <p class="text-[10px] text-on-surface/50">
+                  {{ method.entity }} - {{ method.accountType }}
+                </p>
+              </div>
+            </div>
+            <span
+              class="material-symbols-outlined text-primary transition-opacity duration-150"
+              [ngClass]="selectedMethodId === method.id ? 'opacity-100' : 'opacity-0'"
+            >
+              check_circle
+            </span>
+          </div>
+        </label>
+      </div>
+    </section>
+
+    <!-- Details fields -->
+    <section class="space-y-stack-md">
+      <h2
+        class="font-label-bold text-on-surface/70 uppercase tracking-widest text-[10px]"
+      >
+        Detalles de la Transferencia
+      </h2>
+      <div
+        class="glass-card-interactive border border-white/10 rounded-xl p-4 flex items-center gap-4"
+      >
+        <span class="material-symbols-outlined text-primary">tag</span>
+        <input
+          class="bg-transparent border-none focus:ring-0 text-on-surface font-body-md w-full placeholder:text-on-surface/20"
+          placeholder="Número de referencia (opcional)"
+          type="text"
+          [(ngModel)]="paymentReference"
+        />
+      </div>
+      <div
+        class="glass-card-interactive border border-white/10 rounded-xl p-4 flex items-center gap-4"
+      >
+        <span class="material-symbols-outlined text-primary">notes</span>
+        <input
+          class="bg-transparent border-none focus:ring-0 text-on-surface font-body-md w-full placeholder:text-on-surface/20"
+          placeholder="Observaciones (opcional)"
+          type="text"
+          [(ngModel)]="driverNotes"
+        />
+      </div>
+    </section>
+
+    <!-- File Upload Area -->
+    <section class="space-y-stack-md">
+      <h2
+        class="font-label-bold text-on-surface/70 uppercase tracking-widest text-[10px]"
+      >
+        Anexar Soporte
+      </h2>
+      <div
+        class="relative group h-48 rounded-2xl border-2 border-dashed border-white/10 bg-white/5 hover:bg-white/10 transition-all flex flex-col items-center justify-center cursor-pointer overflow-hidden"
+        id="dropzone"
+      >
+        <input
+          accept="image/*,application/pdf"
+          class="absolute inset-0 opacity-0 cursor-pointer z-20"
+          id="receipt-upload"
+          type="file"
+          (change)="onFileSelected($event)"
+        />
+
+        <!-- Placeholder when no file is selected -->
+        <div
+          *ngIf="!selectedFile"
+          class="text-center space-y-2 pointer-events-none transition-all"
+          id="upload-placeholder"
+        >
+          <span
+            class="material-symbols-outlined text-[48px] group-hover:text-primary transition-colors text-primary"
+            >add_a_photo</span
+          >
+          <p class="font-body-md text-on-surface/50">
+            Toca para subir o tomar foto
+          </p>
+          <p class="text-[10px] text-on-surface/30">
+            JPG, PNG, WebP o PDF hasta 50MB
+          </p>
+        </div>
+
+        <!-- Preview when file is selected -->
+        <div
+          *ngIf="selectedFile"
+          class="absolute inset-0 bg-surface flex items-center justify-center z-10"
+          id="preview-container"
+        >
+          <!-- Image preview -->
+          <img
+            *ngIf="!isPdf && previewUrl"
+            class="h-full w-full object-contain"
+            [src]="previewUrl"
+            alt="Preview of uploaded receipt"
+          />
+
+          <!-- PDF icon/text preview -->
+          <div *ngIf="isPdf" class="flex flex-col items-center space-y-2">
+            <span class="material-symbols-outlined text-[64px] text-error"
+              >picture_as_pdf</span
+            >
+            <p
+              class="font-label-bold text-on-surface text-sm max-w-[200px] truncate"
+            >
+              {{ fileName }}
+            </p>
+          </div>
+
+          <button
+            class="absolute top-2 right-2 bg-black/50 backdrop-blur-md p-2 rounded-full border border-white/20 z-30"
+            type="button"
+            (click)="removeFile($event)"
+          >
+            <span class="material-symbols-outlined text-white">close</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Final Action -->
+    <div class="pt-stack-lg">
+      <button
+        class="w-full bg-primary text-on-primary font-headline-md h-14 rounded-2xl active:scale-95 duration-150 shadow-2xl shadow-primary/20 flex items-center justify-center gap-3"
+        (click)="confirmRecharge()"
+        [disabled]="loading"
+      >
+        {{ loading ? 'Enviando...' : 'Confirmar Recarga' }}
+        <span class="material-symbols-outlined" *ngIf="!loading">verified</span>
+      </button>
+      <p
+        class="text-center text-[11px] text-on-surface/40 mt-4 leading-relaxed"
+      >
+        Al confirmar, el soporte será validado por nuestro equipo en un plazo
+        máximo de 15 minutos.
+      </p>
+    </div>
+  </main>
+  <!-- BottomNavBar (Shared Component implementation) -->
+</ion-content>

@@ -1,0 +1,99 @@
+<ion-content [fullscreen]="true">
+  <div class="bg-mesh"
+    style="background: radial-gradient(circle at 11.3718% 24.9265%, rgba(255, 255, 255, 0.04) 0%, transparent 40%), radial-gradient(circle at 88.6282% 75.0735%, rgba(255, 255, 255, 0.03) 0%, transparent 40%);">
+  </div>
+  <main class="w-full max-w-[440px] flex flex-col items-center h-svh justify-around p-6">
+    <!-- Logo Section -->
+    <div class="animate-fade-in">
+      <img alt="MOVEX Logo"
+        class="h-20 md:h-24 object-contain filter brightness-110 drop-shadow-[0_0_20px_rgba(255,255,255,0.2)]"
+        src="../../../assets/logo.png">
+    </div>
+
+    <!-- Main Panel -->
+    <section class="w-full glass-panel inner-glow rounded-xl p-6 flex flex-col gap-6 text-center transition-all duration-500" *ngIf="driverStatus">
+      
+      <!-- 1. PENDING (Under review) -->
+      <div *ngIf="driverStatus.userStatus === 'PENDING' && !driverStatus.rejectionReason" class="space-y-4">
+        <div class="flex justify-center">
+          <div class="w-16 h-16 rounded-full bg-amber-500/10 border border-amber-500/30 flex items-center justify-center text-amber-400">
+            <span class="material-symbols-outlined text-4xl">pending_actions</span>
+          </div>
+        </div>
+        <h1 class="font-headline-lg text-headline-lg text-white tracking-tight">Registro en Revisión</h1>
+        <p class="font-body-md text-body-md text-on-surface-variant/80">
+          Tu cuenta de conductor está en proceso de revisión por nuestro equipo administrativo.
+        </p>
+        <div class="p-4 bg-white/5 border border-white/10 rounded-lg text-xs text-on-surface-variant/70 text-left space-y-1">
+          <p class="font-semibold text-white">Próximos pasos:</p>
+          <p>• Validaremos tus documentos de tránsito.</p>
+          <p>• El proceso toma típicamente menos de 24 horas.</p>
+          <p>• Te enviaremos un correo de confirmación.</p>
+        </div>
+      </div>
+
+      <!-- 2. REJECTED (Pending userStatus with rejectionReason) -->
+      <div *ngIf="driverStatus.userStatus === 'PENDING' && driverStatus.rejectionReason" class="space-y-4">
+        <div class="flex justify-center">
+          <div class="w-16 h-16 rounded-full bg-rose-500/10 border border-rose-500/30 flex items-center justify-center text-rose-400">
+            <span class="material-symbols-outlined text-4xl">gpp_bad</span>
+          </div>
+        </div>
+        <h1 class="font-headline-lg text-headline-lg text-white tracking-tight">Registro Rechazado</h1>
+        <p class="font-body-md text-body-md text-on-surface-variant/80">
+          Lamentablemente tu solicitud de conductor no pudo ser aprobada debido al siguiente motivo:
+        </p>
+        <div class="p-4 bg-rose-500/10 border border-rose-500/20 text-rose-400 rounded-lg text-xs font-mono text-left leading-relaxed">
+          {{ driverStatus.rejectionReason }}
+        </div>
+        <p class="text-xs text-on-surface-variant/60">
+          Por favor, ponte en contacto con soporte técnico para subsanar los documentos rechazados.
+        </p>
+      </div>
+
+      <!-- 3. SUSPENDED -->
+      <div *ngIf="driverStatus.userStatus === 'SUSPENDED'" class="space-y-4">
+        <div class="flex justify-center">
+          <div class="w-16 h-16 rounded-full bg-zinc-500/10 border border-white/10 flex items-center justify-center text-zinc-400">
+            <span class="material-symbols-outlined text-4xl">block</span>
+          </div>
+        </div>
+        <h1 class="font-headline-lg text-headline-lg text-white tracking-tight">Cuenta Suspendida</h1>
+        <p class="font-body-md text-body-md text-on-surface-variant/80">
+          Tu cuenta de conductor ha sido suspendida temporalmente por la administración de MOVEX.
+        </p>
+        <div class="p-4 bg-black/20 border border-white/5 rounded-lg text-xs text-left text-zinc-300">
+          <p class="font-semibold text-zinc-500 mb-1">Observación administrativa:</p>
+          <p class="italic">"{{ driverStatus.adminObservations || 'Sin observaciones registradas.' }}"</p>
+        </div>
+      </div>
+
+      <!-- General buttons -->
+      <div class="flex flex-col gap-3 mt-4">
+        <button (click)="onRefresh()" class="w-full bg-[#C5F6ED] text-[#121415] font-label-bold text-label-bold h-12 rounded-lg flex items-center justify-center gap-2 hover:bg-[#C5F6ED]/90 active:scale-[0.98] transition-all">
+          <span class="material-symbols-outlined text-lg">autorenew</span>
+          Verificar Estado de Nuevo
+        </button>
+        
+        <button (click)="onLogout()" class="w-full bg-white/5 text-white border border-white/10 font-label-bold text-label-bold h-12 rounded-lg flex items-center justify-center gap-2 hover:bg-white/10 active:scale-[0.98] transition-all">
+          <span class="material-symbols-outlined text-lg">logout</span>
+          Cerrar Sesión
+        </button>
+      </div>
+
+    </section>
+
+    <!-- Placeholder loading / fallback -->
+    <section class="w-full glass-panel inner-glow rounded-xl p-12 text-center" *ngIf="!driverStatus">
+      <span class="material-symbols-outlined animate-spin text-primary text-3xl mb-2">sync</span>
+      <p class="text-zinc-500 text-sm">Cargando estado...</p>
+    </section>
+
+    <!-- Bottom aesthetic symbols -->
+    <div class="opacity-10 flex gap-4 pointer-events-none">
+      <span class="material-symbols-outlined text-display-xl" style="color: rgb(197, 246, 237);">local_shipping</span>
+      <span class="material-symbols-outlined text-display-xl" style="color: rgb(197, 246, 237);">route</span>
+      <span class="material-symbols-outlined text-display-xl" style="color: rgb(197, 246, 237);">distance</span>
+    </div>
+  </main>
+</ion-content>

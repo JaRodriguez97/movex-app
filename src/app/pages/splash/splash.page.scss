@@ -1,0 +1,96 @@
+ion-content.splash-content {
+  --background: #121415;
+
+  .bg-texture {
+    background-image: url("https://www.transparenttextures.com/patterns/carbon-fibre.png");
+    opacity: 0.03;
+  }
+
+  .glass-track {
+    background: rgba(255, 255, 255, 0.05);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+  }
+
+  .glass-fill {
+    background: linear-gradient(90deg, #666666 0%, #ffffff 50%, #666666 100%);
+    background-size: 200% 100%;
+    animation: fill-shimmer 2s infinite linear;
+    box-shadow: 0 0 15px rgba(255, 255, 255, 0.3);
+    transition: width 0.4s ease-out;
+  }
+
+  .animate-breathing {
+    animation: breathing 1.5s ease-in-out infinite;
+  }
+
+  .logo-shimmer-container {
+    position: relative;
+    overflow: hidden;
+
+    // &::after {
+    //   content: "";
+    //   position: absolute;
+    //   top: 0;
+    //   left: -150%;
+    //   width: 100%;
+    //   height: 100%;
+    //   background: linear-gradient(to right,
+    //           transparent 0%,
+    //           rgba(255, 255, 255, 0.2) 50%,
+    //           transparent 100%);
+    //   transform: skewX(-25deg);
+    //   animation: shimmer-swipe 3.5s infinite ease-in-out;
+    //   pointer-events: none;
+    // }
+  }
+
+  .fade-in {
+    animation: fadeIn 1.2s cubic-bezier(0.23, 1, 0.32, 1) forwards;
+  }
+}
+
+@keyframes fill-shimmer {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+@keyframes breathing {
+  0%, 100% {
+    transform: scale(1);
+    opacity: 0.95;
+    filter: brightness(1) drop-shadow(0 0 10px theme('colors.primary'));
+  }
+  50% {
+    transform: scale(1.05);
+    opacity: 1;
+    filter: brightness(1.1) drop-shadow(0 0 10px theme('colors.primary'));
+  }
+}
+
+@keyframes shimmer-swipe {
+  0% {
+    left: -150%;
+  }
+  30% {
+    left: 150%;
+  }
+  100% {
+    left: 150%;
+  }
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}

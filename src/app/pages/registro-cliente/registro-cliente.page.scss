@@ -1,0 +1,20 @@
+:host {
+            background-color: #0c0e0f;
+            color: #e2e2e3;
+            min-height: 100dvh;
+        }
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 300, 'GRAD' 0, 'opsz' 24;
+        }
+        /* Styling from SCREEN_15: Glassmorphism and High Contrast */
+        .glass-card {
+            background: rgba(26, 28, 29, 0.4);
+            backdrop-filter: blur(40px);
+            -webkit-backdrop-filter: blur(40px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-top: 1px solid rgba(255, 255, 255, 0.2);
+            border-left: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        .bg-gradient-overlay {
+            background: linear-gradient(180deg, rgba(12, 14, 15, 0.8) 0%, rgba(12, 14, 15, 0.95) 100%);
+        }

@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">MOVEX</string>
+    <string name="title_activity_main">MOVEX</string>
+    <string name="package_name">com.movexcolombia.app</string>
+    <string name="custom_url_scheme">com.movexcolombia.app</string>
+</resources>

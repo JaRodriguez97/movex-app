@@ -1,0 +1,422 @@
+<ion-content [fullscreen]="true">
+  <!-- TopAppBar -->
+  <header
+    class="fixed top-0 w-full z-50 backdrop-blur-md bg-surface/10 border-b border-white/10 shadow-xl flex justify-between items-center px-gutter h-16 max-w-full"
+  >
+    <div class="flex items-center gap-4">
+      <button
+        class="transition-all duration-300 active:scale-95 hover:bg-white/5 p-2 rounded-full"
+        routerLink="/dashboard-conductor"
+      >
+        <span class="material-symbols-outlined text-on-surface"
+          >arrow_back</span
+        >
+      </button>
+      <h1
+        class="font-headline-md text-headline-md font-extrabold text-on-surface tracking-tighter"
+      >
+        MOVEX
+      </h1>
+    </div>
+    <div
+      class="h-10 w-10 rounded-full overflow-hidden border-2 border-primary/30 bg-white/10 flex items-center justify-center"
+    >
+      <img
+        *ngIf="profileData?.user?.profilePhotoUrl"
+        alt="Driver Profile Photo"
+        class="w-full h-full object-cover"
+        [src]="profileData?.user?.profilePhotoUrl"
+      />
+      <span
+        *ngIf="!profileData?.user?.profilePhotoUrl"
+        class="material-symbols-outlined text-[#c5f6ed] text-[22px]"
+        >person</span
+      >
+    </div>
+  </header>
+
+  <main class="pt-20 px-container-margin space-y-stack-lg max-w-2xl mx-auto">
+    <!-- Success / Error notification -->
+    <div
+      *ngIf="successMessage"
+      class="p-4 rounded-xl bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 text-sm font-medium flex items-center gap-2"
+    >
+      <span class="material-symbols-outlined text-emerald-400"
+        >check_circle</span
+      >
+      {{ successMessage }}
+    </div>
+    <div
+      *ngIf="errorMessage"
+      class="p-4 rounded-xl bg-red-500/20 border border-red-500/40 text-red-300 text-sm font-medium flex items-center gap-2"
+    >
+      <span class="material-symbols-outlined text-red-400">error</span>
+      {{ errorMessage }}
+    </div>
+
+    <!-- Profile Header -->
+    <section class="flex flex-col items-center pt-8">
+      <div class="relative group">
+        <div
+          class="w-32 h-32 rounded-full overflow-hidden border-4 border-white/10 shadow-2xl glass-panel p-1"
+        >
+          <img
+            *ngIf="profileData?.user?.profilePhotoUrl"
+            [alt]="driverName"
+            class="w-full h-full object-cover rounded-full"
+            [src]="profileData?.user?.profilePhotoUrl"
+          />
+          <div
+            *ngIf="!profileData?.user?.profilePhotoUrl"
+            class="w-full h-full rounded-full bg-white/10 flex items-center justify-center"
+          >
+            <span class="material-symbols-outlined text-[#c5f6ed] text-[56px]"
+              >person</span
+            >
+          </div>
+        </div>
+        <div
+          class="absolute -bottom-2 right-0 px-3 py-1 rounded-full shadow-lg flex items-center gap-1 border border-white/20"
+          style="background-color: rgb(197, 246, 237); color: rgb(18, 20, 21)"
+        >
+          <span
+            class="material-symbols-outlined text-[16px]"
+            style="font-variation-settings: 'FILL' 1"
+            >stars</span
+          >
+          <span class="font-label-bold text-label-bold"
+            >{{ rating | number:'1.1-1' }}</span
+          >
+        </div>
+      </div>
+      <div class="mt-stack-md text-center">
+        <h2 class="font-headline-md text-headline-md text-on-surface">
+          {{ driverName }}
+        </h2>
+        <div class="flex items-center justify-center gap-2 mt-1">
+          <span
+            class="px-2 py-0.5 rounded-full text-[11px] font-semibold tracking-wider uppercase bg-primary/20 text-primary border border-primary/30"
+          >
+            {{ profileData?.user?.status === 'ACTIVE' ? 'Conductor Verificado' :
+            'En Verificación' }}
+          </span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Personal Data Section -->
+    <section class="space-y-stack-md">
+      <h3
+        class="font-label-bold text-label-bold text-on-surface-variant uppercase tracking-widest px-1"
+      >
+        Datos Personales
+      </h3>
+      <div class="space-y-stack-sm">
+        <div
+          (click)="openEdit('name')"
+          class="glass-card p-4 rounded-xl flex items-center justify-between group cursor-pointer hover:bg-white/10 transition-all"
+        >
+          <div>
+            <p class="font-label-sm text-label-sm text-on-secondary-container">
+              Nombre completo
+            </p>
+            <p class="font-body-md text-body-md text-on-surface mt-1">
+              {{ driverName }}
+            </p>
+          </div>
+          <span
+            class="material-symbols-outlined text-on-surface-variant/40 group-hover:text-on-surface transition-colors"
+            style="color: #c5f6ed"
+            >edit</span
+          >
+        </div>
+        <div
+          (click)="openEdit('phone')"
+          class="glass-card p-4 rounded-xl flex items-center justify-between group cursor-pointer hover:bg-white/10 transition-all"
+        >
+          <div>
+            <p class="font-label-sm text-label-sm text-on-secondary-container">
+              Teléfono
+            </p>
+            <p class="font-body-md text-body-md text-on-surface mt-1">
+              {{ driverPhone }}
+            </p>
+          </div>
+          <span
+            class="material-symbols-outlined text-on-surface-variant/40 group-hover:text-on-surface transition-colors"
+            style="color: #c5f6ed"
+            >edit</span
+          >
+        </div>
+        <div
+          class="glass-card p-4 rounded-xl flex items-center justify-between group"
+        >
+          <div>
+            <p class="font-label-sm text-label-sm text-on-secondary-container">
+              Correo electrónico
+            </p>
+            <p class="font-body-md text-body-md text-on-surface mt-1">
+              {{ driverEmail }}
+            </p>
+          </div>
+          <span class="material-symbols-outlined text-on-surface-variant/30"
+            >lock</span
+          >
+        </div>
+      </div>
+    </section>
+
+    <!-- Vehicle & Services Section -->
+    <section class="space-y-stack-md">
+      <h3
+        class="font-label-bold text-label-bold text-on-surface-variant uppercase tracking-widest px-1"
+      >
+        Vehículo y Servicios
+      </h3>
+      <div class="glass-panel p-5 rounded-2xl relative overflow-hidden">
+        <div class="relative z-10 flex flex-col md:flex-row gap-6">
+          <div class="flex-1 space-y-4">
+            <div class="flex items-start gap-3">
+              <span
+                class="material-symbols-outlined text-primary mt-1"
+                style="color: rgb(197, 246, 237)"
+                >directions_car</span
+              >
+              <div>
+                <p
+                  class="font-label-sm text-label-sm text-on-secondary-container"
+                >
+                  Vehículo registrado
+                </p>
+                <p class="font-body-lg text-body-lg text-on-surface">
+                  {{ vehicleDescription }}
+                  <br>
+                  <span *ngIf="vehiclePlate" class="font-bold text-primary ml-1"
+                    >({{ vehiclePlate }})</span
+                  >
+                </p>
+              </div>
+            </div>
+            <div class="flex items-start gap-3">
+              <span
+                class="material-symbols-outlined text-primary mt-1"
+                style="color: rgb(197, 246, 237)"
+                >inventory_2</span
+              >
+              <div>
+                <p
+                  class="font-label-sm text-label-sm text-on-secondary-container"
+                >
+                  Servicios autorizados
+                </p>
+                <p class="font-body-md text-body-md text-on-surface">
+                  {{ profileData?.profile?.serviceType === 'DELIVERY' ?
+                  'Domicilios y Envíos' : 'Transporte de Pasajeros y Domicilios'
+                  }}
+                </p>
+              </div>
+            </div>
+          </div>
+          <div
+            class="w-full md:w-32 h-20 rounded-lg overflow-hidden glass-card"
+          >
+            <img
+              alt="Vehicle thumbnail"
+              class="w-full h-full object-cover opacity-80"
+              src="https://lh3.googleusercontent.com/aida-public/AB6AXuCf60OPDwGrGv9nlYieNMWGMbFxTODWsjbm1xyaLaz5yTjdBCRxx7YTHpBFvGnHZRTqgx6x6HXsb_yaglY5vYmAbExdai0eI_BWAGwCntHh7-kQfBkMuR89-KXk01z5F5sU1i7YhMngdXyqGomXwK-unF2qd9O6hmQ0ZNzyXazVXS-WXij-9ol46c75eKcBPNyu6Bjfg2oTTrMgoO8sBx4c4UV2BvluuKTqF__R-h6znTKEg3Eve8FOCqCrr4n4VW9EnHIfnXJNOM5q"
+            />
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Account Settings -->
+    <section class="space-y-stack-md">
+      <h3
+        class="font-label-bold text-label-bold text-on-surface-variant uppercase tracking-widest px-1"
+      >
+        Configuración y Documentos
+      </h3>
+      <div
+        class="glass-card rounded-2xl overflow-hidden divide-y divide-white/5"
+      >
+        <div class="p-4">
+          <div class="flex items-center justify-between gap-4 mb-4">
+            <div class="flex items-center gap-4">
+              <span
+                class="material-symbols-outlined text-on-surface-variant"
+                style="color: rgb(197, 246, 237)"
+                >assignment</span
+              >
+              <span class="font-body-md text-body-md font-semibold"
+                >Documentos de Conducción</span
+              >
+            </div>
+            <span class="text-[10px] text-zinc-400">Toca para adjuntar</span>
+          </div>
+          <input
+            #docFileInput
+            type="file"
+            class="hidden"
+            accept=".pdf,.jpg,.jpeg,.png,.webp"
+            (change)="onDocumentFileSelected($event)"
+          />
+          <div class="grid grid-cols-2 gap-3">
+            <button
+              *ngFor="let doc of driverDocumentsList"
+              type="button"
+              (click)="onDocCardClick(doc.type, docFileInput)"
+              [disabled]="!getDocumentStatus(doc.type).canUpload || uploadingDocType !== null"
+              class="text-left bg-surface/40 p-3 rounded-lg border border-white/5 transition-all"
+              [ngClass]="getDocumentStatus(doc.type).canUpload ? 'hover:bg-white/10 active:scale-[0.98] cursor-pointer border-amber-500/30' : 'cursor-default'"
+            >
+              <div class="flex items-center justify-between mb-1">
+                <span
+                  class="font-label-sm text-label-sm text-on-secondary-container"
+                  >{{ doc.label }}</span
+                >
+                <span
+                  class="w-2 h-2 rounded-full"
+                  [ngClass]="getDocumentStatus(doc.type).isApproved ? 'bg-green-500 shadow-[0_0_8px_rgba(34,197,94,0.6)]' : 'bg-amber-500'"
+                ></span>
+              </div>
+              <p
+                class="font-label-bold text-[10px] uppercase font-bold"
+                [ngClass]="getDocumentStatus(doc.type).isApproved ? 'text-green-500' : 'text-amber-400'"
+              >
+                {{ uploadingDocType === doc.type ? 'Subiendo...' : getDocumentStatus(doc.type).label }}
+              </p>
+              <p
+                *ngIf="getDocumentStatus(doc.type).rejectionReason"
+                class="text-[10px] text-rose-400 mt-1 truncate"
+              >
+                {{ getDocumentStatus(doc.type).rejectionReason }}
+              </p>
+            </button>
+          </div>
+        </div>
+
+        <!-- Mesa de Ayuda y Soporte comentada temporalmente mientras se implementa el módulo
+        <button
+          routerLink="/soporte"
+          class="w-full flex items-center justify-between p-4 hover:bg-white/5 transition-colors"
+        >
+          <div class="flex items-center gap-4">
+            <span
+              class="material-symbols-outlined text-on-surface-variant"
+              style="color: rgb(197, 246, 237)"
+              >support_agent</span
+            >
+            <span class="font-body-md text-body-md"
+              >Mesa de Ayuda y Soporte</span
+            >
+          </div>
+          <span class="material-symbols-outlined text-on-surface-variant/40"
+            >chevron_right</span
+          >
+        </button>
+        -->
+      </div>
+    </section>
+
+    <!-- Logout button -->
+    <section class="pt-4 pb-12">
+      <button
+        (click)="onLogout()"
+        class="w-full h-14 rounded-2xl bg-white text-black font-headline-md text-body-lg font-bold transition-all duration-300 active:scale-[0.98] shadow-2xl flex items-center justify-center gap-2"
+        style="background-color: #c5f6ed; color: #121415"
+      >
+        <span class="material-symbols-outlined">logout</span>
+        Cerrar sesión
+      </button>
+      <div class="text-center mt-4">
+        <a href="https://movexcolombia.netlify.app/eliminar-cuenta" target="_blank" rel="noopener noreferrer"
+           class="text-xs text-rose-400/80 hover:text-rose-300 underline underline-offset-4">
+          Solicitar eliminación de cuenta y datos
+        </a>
+      </div>
+      <p
+        class="text-center mt-6 font-label-sm text-label-sm text-on-secondary-container opacity-40"
+      >
+        MOVEX v1.0.0 • Nariño, CO
+      </p>
+    </section>
+  </main>
+
+  <!-- Edit Profile Modal -->
+  <div
+    *ngIf="showEditModal"
+    class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm"
+  >
+    <div
+      class="bg-[#1a1d23] border border-white/10 rounded-2xl p-6 w-full max-w-md shadow-2xl space-y-4"
+    >
+      <div
+        class="flex justify-between items-center pb-2 border-b border-white/10"
+      >
+        <h3 class="font-headline-md text-lg font-bold text-white">
+          {{ editField === 'name' ? 'Editar Nombre' : 'Editar Teléfono' }}
+        </h3>
+        <button (click)="closeEdit()" class="text-white/60 hover:text-white">
+          <span class="material-symbols-outlined">close</span>
+        </button>
+      </div>
+
+      <div *ngIf="editField === 'name'" class="space-y-3">
+        <div>
+          <label class="text-xs text-on-surface-variant block mb-1"
+            >Nombre</label
+          >
+          <input
+            [(ngModel)]="editFirstName"
+            placeholder="Tu nombre"
+            class="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white focus:border-primary outline-none"
+          />
+        </div>
+        <div>
+          <label class="text-xs text-on-surface-variant block mb-1"
+            >Apellido</label
+          >
+          <input
+            [(ngModel)]="editLastName"
+            placeholder="Tu apellido"
+            class="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white focus:border-primary outline-none"
+          />
+        </div>
+      </div>
+
+      <div *ngIf="editField === 'phone'" class="space-y-3">
+        <div>
+          <label class="text-xs text-on-surface-variant block mb-1"
+            >Número de celular (+57)</label
+          >
+          <input
+            [(ngModel)]="editPhone"
+            placeholder="+57 300 000 0000"
+            class="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white focus:border-primary outline-none"
+          />
+        </div>
+      </div>
+
+      <div class="flex gap-3 pt-4">
+        <button
+          (click)="closeEdit()"
+          class="flex-1 py-3 rounded-xl border border-white/10 text-white font-medium hover:bg-white/5"
+        >
+          Cancelar
+        </button>
+        <button
+          (click)="saveEdit()"
+          [disabled]="isSaving"
+          class="flex-1 py-3 rounded-xl bg-primary text-black font-bold hover:brightness-110 disabled:opacity-50"
+          style="background-color: #c5f6ed; color: #121415"
+        >
+          {{ isSaving ? 'Guardando...' : 'Guardar' }}
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- BottomNavBar -->
+  <app-conductor-nav />
+</ion-content>

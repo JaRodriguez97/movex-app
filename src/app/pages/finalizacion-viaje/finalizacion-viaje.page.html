@@ -1,0 +1,182 @@
+<ion-content [fullscreen]="true">
+  <!-- Subtle Background Map -->
+  <div class="map-bg" data-location="Pasto, Nariño">
+    <img
+      class="w-full h-full object-cover"
+      alt="Map Background"
+      src="https://lh3.googleusercontent.com/aida-public/AB6AXuDBND6XgtFy3PKyuhCkMEyJhIP2G2RnqWFKwLKoj7IY0ieUf8TXf7ZGvpxdYcrZYDJo7lTLqBhipgHWQlpK_O9Hcvl5vz8C89eXJrjUcHNhBZJWDnZfh6NDiFUNdt8rI8JnjvYvqkTOBPzBiejSqCk87xMJDKTI0XKMcOIxqh7u3FwbQUJaTnuUsojqkjsC_0V88lxrXxMA1cV--q65k-jiGDDk1BNRPQpHADzNFwe4SgTKmM8cauLWgZKQCrtFh0aJmKyeKmkYR9XL"
+    />
+  </div>
+  <!-- TopAppBar -->
+  <header
+    class="w-full sticky top-0 backdrop-blur-md bg-surface/10 border-b border-white/10 z-50 flex justify-between items-center px-container-margin py-unit shadow-2xl"
+  >
+    <ion-button
+      fill="clear"
+      class="absolute left-stack-sm top-1/2 -translate-y-1/2 z-20 text-on-surface-variant hover:text-on-surface active:scale-95 transition-transform"
+      routerLink="/dashboard-conductor"
+    >
+      <span class="material-symbols-outlined">arrow_back</span>
+    </ion-button>
+    <div class="flex items-center gap-stack-sm mx-auto">
+      <span
+        class="tracking-tighter text-on-surface font-headline-lg text-headline-lg"
+        >MOVEX</span
+      >
+    </div>
+  </header>
+  <main
+    class="max-w-md mx-auto px-container-margin py-stack-lg flex flex-col gap-stack-md pb-32"
+  >
+    <!-- Error Banner -->
+    <div
+      *ngIf="errorMessage"
+      class="p-3 bg-red-500/20 border border-red-500/40 rounded-xl text-red-200 text-xs flex items-center gap-2"
+    >
+      <span class="material-symbols-outlined text-red-400 text-sm">error</span>
+      {{ errorMessage }}
+    </div>
+
+    <!-- Success Header -->
+    <div
+      class="text-center space-y-2 animate-in fade-in slide-in-from-bottom-4 duration-700"
+    >
+      <div
+        class="inline-flex items-center justify-center w-16 h-16 rounded-full shadow-2xl mb-2"
+        style="background-color: #c5f6ed; color: #1b1b1b"
+      >
+        <span
+          class="material-symbols-outlined !text-4xl"
+          style="font-variation-settings: 'FILL' 1"
+          >check_circle</span
+        >
+      </div>
+      <h1 class="font-headline-lg text-headline-lg text-on-surface">
+        ¡Has llegado a destino!
+      </h1>
+      <p class="font-body-md text-body-md text-on-surface-variant">
+        Viaje completado satisfactoriamente.
+      </p>
+    </div>
+    <!-- Billing Summary Card -->
+    <section class="glass-panel rounded-xl p-6 shadow-2xl space-y-6">
+      <div class="text-center space-y-1">
+        <span
+          class="font-label-sm text-label-sm text-on-surface/60 uppercase tracking-widest"
+          >Monto Total a Cobrar</span
+        >
+        <div class="font-display-xl text-display-xl text-on-surface">
+          ${{ finalPrice | number }}
+        </div>
+      </div>
+      <div class="h-px bg-white/10 w-full"></div>
+      <!-- Payment Method -->
+      <div
+        class="rounded-xl p-4 flex items-center justify-between shadow-lg"
+        style="background-color: #c5f6ed; color: #1b1b1b"
+      >
+        <div class="flex items-center gap-3" style="color: #1b1b1b">
+          <span class="material-symbols-outlined !text-3xl">payments</span>
+          <div class="flex flex-col">
+            <span class="font-label-bold text-label-bold"
+              >PAGO EN EFECTIVO</span
+            >
+            <span class="text-[10px] opacity-80 uppercase font-semibold"
+              >Recibir dinero del pasajero</span
+            >
+          </div>
+        </div>
+        <span
+          class="material-symbols-outlined"
+          style="color: #1b1b1b; font-variation-settings: 'FILL' 1"
+          >check</span
+        >
+      </div>
+    </section>
+    <!-- Bento Grid Details -->
+    <div class="grid grid-cols-2 gap-stack-sm">
+      <!-- Distance -->
+      <div class="glass-panel rounded-xl p-4 flex flex-col gap-1">
+        <span
+          class="material-symbols-outlined !text-xl"
+          style="color: rgb(197, 246, 237)"
+          >distance</span
+        >
+        <span class="font-body-md text-body-md text-on-surface"
+          >{{ distanceKm }}</span
+        >
+        <span class="font-label-sm text-label-sm text-on-surface-variant"
+          >Recorrido</span
+        >
+      </div>
+      <!-- Time -->
+      <div class="glass-panel rounded-xl p-4 flex flex-col gap-1">
+        <span
+          class="material-symbols-outlined !text-xl"
+          style="color: rgb(197, 246, 237)"
+          >schedule</span
+        >
+        <span class="font-body-md text-body-md text-on-surface"
+          >{{ durationMin }}</span
+        >
+        <span class="font-label-sm text-label-sm text-on-surface-variant"
+          >Tiempo total</span
+        >
+      </div>
+    </div>
+    <!-- Trip Route Details -->
+    <section class="glass-panel rounded-xl p-5 space-y-4">
+      <div class="flex gap-4">
+        <div class="flex flex-col items-center py-1">
+          <div
+            class="w-2.5 h-2.5 rounded-full"
+            style="background-color: #c5f6ed"
+          ></div>
+          <div class="w-0.5 grow bg-white/20 my-1"></div>
+          <div
+            class="w-2.5 h-2.5 rounded-full border-2 border-white bg-transparent"
+          ></div>
+        </div>
+        <div class="flex flex-col gap-4">
+          <div>
+            <span
+              class="block font-label-sm text-label-sm text-on-surface-variant mb-0.5"
+              >Origen</span
+            >
+            <span
+              class="block font-body-md text-body-md text-on-surface leading-tight"
+              >{{ service?.pickupAddress || 'Origen del viaje' }}</span
+            >
+          </div>
+          <div>
+            <span
+              class="block font-label-sm text-label-sm text-on-surface-variant mb-0.5"
+              >Destino</span
+            >
+            <span
+              class="block font-body-md text-body-md text-on-surface leading-tight"
+              >{{ service?.destinationAddress || 'Destino del viaje' }}</span
+            >
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+  <!-- Fixed Bottom Action Area -->
+  <div class="fixed bottom-0 left-0 w-full p-container-margin z-50">
+    <div class="max-w-md mx-auto">
+      <button
+        (click)="onConfirmarFinalizar()"
+        [disabled]="isCompleting"
+        class="w-full font-headline-md text-headline-md py-5 rounded-xl shadow-[0_20px_50px_rgba(0,0,0,0.5)] active:scale-[0.98] transition-transform flex items-center justify-center gap-3 cursor-pointer disabled:opacity-50"
+        id="finalizarBtn"
+        style="background-color: #c5f6ed; color: #1b1b1b"
+      >
+        {{ isCompleting ? 'Finalizando viaje...' : 'Confirmar y Finalizar' }}
+        <span class="material-symbols-outlined" *ngIf="!isCompleting"
+          >chevron_right</span
+        >
+      </button>
+    </div>
+  </div>
+</ion-content>

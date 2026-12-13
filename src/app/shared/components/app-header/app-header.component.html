@@ -1,0 +1,51 @@
+<header
+  class="movex-safe-header fixed top-0 left-0 w-full z-50 bg-black/25 backdrop-blur-xl border-b border-white/10 shadow-[0_10px_30px_rgba(0,0,0,0.4)] flex justify-between items-center px-6 pb-3 pointer-events-auto"
+>
+  <div class="flex items-center gap-3">
+    <!-- Botón menú hamburguesa comentado temporalmente en Cliente y Conductor
+    <button
+      *ngIf="!backLink"
+      class="text-white hover:bg-white/10 transition-colors active:scale-95 duration-200 p-2 rounded-full flex items-center justify-center"
+    >
+      <span class="material-symbols-outlined">menu</span>
+    </button>
+    -->
+    <button
+      *ngIf="backLink"
+      [routerLink]="backLink"
+      class="text-white hover:bg-white/10 transition-colors active:scale-95 duration-200 p-1.5 rounded-full flex items-center justify-center"
+    >
+      <span class="material-symbols-outlined text-[#c5f6ed]">arrow_back</span>
+    </button>
+
+    <h1
+      [ngClass]="
+        isBrandTitle
+          ? 'text-lg font-black italic tracking-tighter text-white font-inter'
+          : 'font-headline-md text-headline-md text-on-surface'
+      "
+    >
+      {{ title }}
+    </h1>
+  </div>
+
+  <div class="flex items-center gap-3">
+    <ng-content select="[headerRight]"></ng-content>
+    <div
+      *ngIf="showAvatar"
+      class="w-9 h-9 rounded-full overflow-hidden border border-white/20 bg-white/10 flex items-center justify-center flex-shrink-0"
+    >
+      <img
+        *ngIf="avatarUrl"
+        [alt]="title"
+        class="w-full h-full object-cover"
+        [src]="avatarUrl"
+      />
+      <span
+        *ngIf="!avatarUrl"
+        class="material-symbols-outlined text-[#c5f6ed] text-[20px]"
+        >person</span
+      >
+    </div>
+  </div>
+</header>

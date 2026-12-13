@@ -1,0 +1,165 @@
+<ion-content [fullscreen]="true">
+  <!-- Subtle Background Texture for Glassmorphism Depth -->
+  <div
+    class="fixed inset-0 z-0 opacity-90 bg-cover bg-center mix-blend-screen pointer-events-none"
+    data-alt="Abstract dark minimalist background with soft fluid grey shapes and subtle highlights to enhance glassmorphism effects"
+    style="
+      background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuDP28at5d9QJQ3CNAtHbBA_bHr5wXSe6LpyYD557pdYa84Jw3bkM44G2L9J4A-18fjvhmcK25mnEyiNnDKlKSTZ6aWKgvYN2PFWsjt4zz5UgKExZQD8TS1LL3JQ5X3k9Vrwi2GSHkJSAIxNhw_Wgv4B3q5EOmUslnelSqFsVeKQW77vafP0EtHLeY0GDyTenWaucldoG0QLqLCx509J3n7hqYnGGtBTipJB4ZguyCpE1Nm_dwf0tomYZwv2dZy5Yth9CHrSQUyUOtOu');
+    "
+  ></div>
+  <!-- Main Content Container (Task-Focused, Suppressed Shell) -->
+  <main
+    class="relative z-10 flex flex-col min-h-screen px-container-margin py-stack-md max-w-lg mx-auto w-full"
+  >
+    <!-- Task Header -->
+    <header class="flex items-center gap-stack-md py-stack-sm mb-stack-md">
+      <button
+        aria-label="Volver"
+        class="w-10 h-10 flex items-center justify-center rounded-full bg-surface-container-high border border-outline-variant hover:bg-surface-variant transition-colors active:scale-95 text-on-surface"
+        routerLink="/billetera"
+      >
+        <span class="material-symbols-outlined text-brand-primary"
+          >arrow_back</span
+        >
+      </button>
+      <h1 class="font-headline-md text-headline-md text-on-surface">
+        Recarga de Saldo
+      </h1>
+    </header>
+    <section class="flex flex-col gap-stack-lg flex-grow">
+      <!-- Bank Options Tabs -->
+      <div class="flex flex-col gap-stack-sm">
+        <h2
+          class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider"
+        >
+          Selecciona tu banco
+        </h2>
+        <div
+          class="flex gap-stack-sm overflow-x-auto no-scrollbar pb-2 pt-1 -mx-container-margin px-container-margin"
+        >
+          <div
+            *ngIf="!paymentMethods"
+            class="text-on-surface/50 font-body-sm py-2 px-4"
+          >
+            Cargando medios de pago...
+          </div>
+          <div
+            *ngIf="paymentMethods && paymentMethods.length === 0"
+            class="text-on-surface/50 font-body-sm py-2 px-4"
+          >
+            No hay medios de pago disponibles
+          </div>
+          <button
+            *ngFor="let method of paymentMethods"
+            (click)="selectMethod(method)"
+            [ngClass]="selectedMethod?.id === method.id ? 'bg-brand-primary text-on-brand-primary shadow-lg' : 'bg-surface-container-high text-on-surface border border-outline-variant'"
+            class="flex-none px-6 py-3 rounded-full font-label-bold text-label-bold transition-transform active:scale-95"
+          >
+            {{ method.name }}
+          </button>
+        </div>
+      </div>
+      <!-- Glassmorphism Account Details Card -->
+      <div
+        class="relative bg-white/5 backdrop-blur-[24px] border-t border-l border-white/20 rounded-xl p-6 shadow-[0_40px_40px_-10px_rgba(0,0,0,0.5)] flex flex-col gap-stack-md overflow-hidden group"
+        *ngIf="selectedMethod"
+      >
+        <!-- Subtle internal gradient to simulate light on glass -->
+        <div
+          class="absolute inset-0 bg-gradient-to-br from-white/5 to-transparent pointer-events-none"
+        ></div>
+        <div class="flex items-center gap-3 mb-2 relative z-10">
+          <div
+            class="w-12 h-12 rounded-lg bg-surface-container flex items-center justify-center border border-outline-variant shadow-inner"
+          >
+            <span
+              class="material-symbols-outlined text-2xl text-brand-primary"
+              style="font-variation-settings: 'FILL' 1"
+              >account_balance</span
+            >
+          </div>
+          <div>
+            <h3 class="font-body-lg text-body-lg text-on-surface font-semibold">
+              {{ selectedMethod.entity }}
+            </h3>
+            <p class="font-label-sm text-label-sm text-on-surface-variant">
+              {{ selectedMethod.accountType }}
+            </p>
+          </div>
+        </div>
+        <div class="flex flex-col gap-stack-sm relative z-10">
+          <div
+            class="flex flex-col bg-surface-container-low/50 rounded-lg p-3 border border-outline-variant/30"
+          >
+            <span
+              class="font-label-sm text-label-sm text-on-surface-variant mb-1"
+              >Número de Cuenta</span
+            >
+            <div class="flex justify-between items-center">
+              <span
+                class="font-headline-md text-headline-md text-on-surface tracking-tight"
+                >{{ selectedMethod.accountNumber }}</span
+              >
+              <button
+                aria-label="Copiar número de cuenta"
+                (click)="copyToClipboard(selectedMethod.accountNumber)"
+                class="p-2 hover:text-primary-fixed transition-colors"
+              >
+                <span
+                  class="material-symbols-outlined text-xl text-brand-primary"
+                  >content_copy</span
+                >
+              </button>
+            </div>
+          </div>
+          <div
+            class="flex flex-col bg-surface-container-low/50 rounded-lg p-3 border border-outline-variant/30"
+          >
+            <span
+              class="font-label-sm text-label-sm text-on-surface-variant mb-1"
+              >Titular</span
+            >
+            <span class="font-body-md text-body-md text-on-surface"
+              >{{ selectedMethod.holderName }}</span
+            >
+          </div>
+          <div
+            class="flex flex-col bg-surface-container-low/50 rounded-lg p-3 border border-outline-variant/30"
+            *ngIf="selectedMethod.holderDocumentNumber"
+          >
+            <span
+              class="font-label-sm text-label-sm text-on-surface-variant mb-1"
+              >{{ selectedMethod.holderDocumentType || 'Documento' }}</span
+            >
+            <span class="font-body-md text-body-md text-on-surface"
+              >{{ selectedMethod.holderDocumentNumber }}</span
+            >
+          </div>
+        </div>
+      </div>
+      <!-- Instructions -->
+      <p
+        class="font-body-md text-body-md text-on-surface-variant text-center px-4 mt-auto"
+      >
+        {{ selectedMethod?.instructions || `Realiza la transferencia a la cuenta
+        indicada y sube una captura de pantalla del comprobante para verificar
+        tu recarga.` }}
+      </p>
+      <!-- Action Button Area -->
+      <div class="pb-stack-lg pt-stack-sm">
+        <button
+          class="w-full h-16 bg-brand-primary text-on-brand-primary font-label-bold text-label-bold rounded-xl flex items-center justify-center gap-3 shadow-2xl hover:opacity-90 transition-opacity active:scale-[0.98] duration-200"
+          (click)="goToUpload()"
+          [disabled]="!selectedMethod"
+        >
+          <span
+            class="material-symbols-outlined"
+            style="font-variation-settings: 'FILL' 1"
+            >add_photo_alternate</span
+          >
+          <span class="text-[16px]">Subir Comprobante</span>
+        </button>
+      </div>
+    </section>
+  </main>
+</ion-content>
