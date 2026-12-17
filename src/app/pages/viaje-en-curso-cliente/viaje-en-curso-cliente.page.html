@@ -47,14 +47,17 @@
             class="font-label-sm text-label-sm text-on-surface-variant/70 uppercase tracking-widest"
           >
             {{ activeService?.status === 'PENDING' ? 'Buscando Conductor' :
-            (activeService?.status === 'ACCEPTED' ? 'Conductor en Camino' : 'En camino a Destino') }}
+            (activeService?.status === 'ACCEPTED' ? 'Conductor en Camino' : 'En
+            camino a Destino') }}
           </p>
           <div class="flex items-baseline gap-2">
             <h2 class="font-headline-lg text-headline-lg text-on-surface">
-              {{ activeService?.status === 'PENDING' ? 'Espera' : (routeDuration || '-- min') }}
+              {{ activeService?.status === 'PENDING' ? 'Espera' : (routeDuration
+              || '-- min') }}
             </h2>
             <span class="font-body-md text-body-md text-on-surface-variant">
-              {{ activeService?.status === 'PENDING' ? 'Buscando cerca...' : (routeDistance || '-- km') }}
+              {{ activeService?.status === 'PENDING' ? 'Buscando cerca...' :
+              (routeDistance || '-- km') }}
             </span>
           </div>
         </div>
@@ -75,13 +78,13 @@
         >
           <div class="relative">
             <img
-              *ngIf="activeService?.driver?.profilePhotoUrl"
+              *ngIf="activeService && activeService.driver && activeService.driver.profilePhotoUrl"
               class="w-16 h-16 rounded-2xl object-cover border-2 border-white/20"
               data-alt="Driver Avatar"
-              [src]="activeService?.driver?.profilePhotoUrl"
+              [src]="activeService.driver.profilePhotoUrl"
             />
             <div
-              *ngIf="!activeService?.driver?.profilePhotoUrl"
+              *ngIf="activeService && activeService.driver && !activeService.driver.profilePhotoUrl"
               class="w-16 h-16 rounded-2xl bg-white/10 border-2 border-white/20 flex items-center justify-center"
             >
               <span class="material-symbols-outlined text-[#c5f6ed] text-[32px]"
@@ -100,22 +103,33 @@
             </div>
           </div>
           <div>
-            <h3 class="font-label-bold text-label-bold text-on-surface text-lg">
-              {{ activeService?.driver?.firstName }} {{
-              activeService?.driver?.lastName }}
+            <h3
+              *ngIf="activeService && activeService.driver && activeService.driver.firstName && activeService.driver.lastName"
+              class="font-label-bold text-label-bold text-on-surface text-lg"
+            >
+              {{ activeService.driver.firstName }} {{
+              activeService.driver.lastName }}
             </h3>
             <div class="flex items-center gap-2">
-              <span class="font-body-md text-body-md text-on-surface-variant">
-                {{ activeService?.driver?.driverProfile?.vehicles?.[0]?.brand ||
+              <span
+                *ngIf="activeService && activeService.driver && activeService.driver.driverProfile && activeService.driver.driverProfile.vehicles"
+                class="font-body-md text-body-md text-on-surface-variant"
+              >
+                {{ activeService.driver.driverProfile.vehicles[0]?.brand ||
                 'Vehículo' }} {{
-                activeService?.driver?.driverProfile?.vehicles?.[0]?.model || ''
-                }}
+                activeService.driver.driverProfile.vehicles[0]?.model || '' }}
               </span>
               <span class="w-1 h-1 bg-white/20 rounded-full"></span>
               <span
+                *ngIf="
+                  activeService &&
+                  activeService.driver &&
+                  activeService.driver.driverProfile &&
+                  activeService.driver.driverProfile.vehicles
+                "
                 class="font-label-bold text-label-bold text-on-surface bg-white/10 px-2 py-0.5 rounded border border-[#C5F6ED]/30"
               >
-                {{ activeService?.driver?.driverProfile?.vehicles?.[0]?.plate ||
+                {{ activeService.driver.driverProfile.vehicles[0]?.plate ||
                 'MOVEX' }}
               </span>
             </div>
@@ -154,7 +168,7 @@
           >
         </button>
         <a
-          [href]="activeService?.driver?.phone ? 'tel:' + activeService?.driver?.phone : null"
+          [href]="activeService && activeService.driver && activeService.driver.phone ? 'tel:' + activeService.driver.phone : null"
           [class.opacity-50]="!activeService?.driver"
           [class.pointer-events-none]="!activeService?.driver"
           class="bg-[#C5F6ED] text-[#121415] flex items-center justify-center gap-2 py-4 rounded-2xl active:scale-95 transition-all shadow-lg text-decoration-none"

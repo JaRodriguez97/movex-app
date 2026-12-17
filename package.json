@@ -10,7 +10,8 @@
     "watch": "ng build --watch --configuration development",
     "test": "ng test",
     "apply:native-permissions": "node scripts/apply-native-permissions.mjs",
-    "dev": "npm run build && npx cap add android && npx cap add ios && npm run apply:native-permissions && npx capacitor-assets generate && npx cap sync android && npx cap open android",
+    "sync:all": "node scripts/dev-native.mjs --no-open",
+    "dev": "npm run build && node scripts/dev-native.mjs",
     "update": "npx cap sync android && npx cap sync ios",
     "lint": "ng lint"
   },

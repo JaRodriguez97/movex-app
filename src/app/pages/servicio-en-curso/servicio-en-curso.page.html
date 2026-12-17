@@ -49,11 +49,12 @@
             >
           </div>
           <p
+            *ngIf="activeService"
             class="font-body-md text-body-md text-on-surface font-semibold truncate max-w-[250px]"
-            [title]="(activeService?.status === 'ACCEPTED' ? activeService?.pickupAddress : activeService?.destinationAddress) || ''"
+            [title]="(activeService.status === 'ACCEPTED' ? activeService.pickupAddress : activeService.destinationAddress) || ''"
           >
-            {{ activeService?.status === 'ACCEPTED' ?
-            activeService?.pickupAddress : activeService?.destinationAddress }}
+            {{ activeService.status === 'ACCEPTED' ? activeService.pickupAddress
+            : activeService.destinationAddress }}
           </p>
         </div>
         <!-- SOS Button -->
@@ -119,11 +120,11 @@
                 class="w-14 h-14 rounded-full border-2 border-white/30 overflow-hidden bg-white/10 flex items-center justify-center"
               >
                 <img
-                  *ngIf="activeService?.customer?.profilePhotoUrl"
+                  *ngIf="activeService && activeService.customer && activeService.customer.profilePhotoUrl"
                   alt="Passenger"
                   class="w-full h-full object-cover"
                   data-alt="A close-up portrait of a young adult male passenger with a warm smile and approachable look."
-                  [src]="activeService?.customer?.profilePhotoUrl"
+                  [src]="activeService.customer.profilePhotoUrl"
                 />
                 <span
                   *ngIf="!activeService?.customer?.profilePhotoUrl"
@@ -156,18 +157,19 @@
                 Origen: {{ activeService?.pickupAddress }}
               </p>
               <p
-                *ngIf="activeService?.referenceNotes"
+                *ngIf="activeService && activeService.referenceNotes && activeService.referenceNotes"
                 class="font-label-sm text-label-sm text-on-surface-variant truncate max-w-[200px]"
-                [title]="activeService?.referenceNotes"
+                [title]="activeService.referenceNotes"
               >
-                Nota: {{ activeService?.referenceNotes }}
+                Nota: {{ activeService.referenceNotes }}
               </p>
             </div>
           </div>
           <div class="flex gap-2">
             <a
+              *ngIf="activeService && activeService.customer && activeService.customer.phone"
               class="w-12 h-12 glass-panel flex items-center justify-center rounded-xl hover:bg-white/10 transition-colors active:scale-95"
-              [href]="activeService?.customer?.phone ? 'tel:' + activeService?.customer?.phone : null"
+              [href]="activeService.customer.phone ? 'tel:' + activeService.customer.phone : null"
             >
               <span
                 class="material-symbols-outlined text-white"

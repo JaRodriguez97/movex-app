@@ -1,0 +1,57 @@
+workflows:
+  movex-ios-release:
+    name: MOVEX Colombia iOS Release (Xcode 26+ / SPM)
+    max_build_duration: 60
+    instance_type: mac_mini_m2
+    integrations:
+      app_store_connect: codemagic_apple_api
+    environment:
+      ios_signing:
+        distribution_type: app_store
+        bundle_identifier: com.movexcolombia.app
+      vars:
+        BUNDLE_ID: "com.movexcolombia.app"
+        XCODE_PROJECT: "ios/App/App.xcodeproj"
+        XCODE_SCHEME: "App"
+        APP_STORE_APPLE_ID: "6848317436"
+      node: 20.20.0
+      xcode: latest
+    scripts:
+      - name: Verificar version de Xcode y Node
+        script: |
+          xcodebuild -version
+          node -v
+      - name: Instalar dependencias Node
+        script: |
+          npm ci
+      - name: Compilar bundle web de produccion
+        script: |
+          npm run build
+      - name: Sincronizar assets web y plugins SPM con iOS
+        script: |
+          npx cap sync ios
+      - name: Aplicar permisos nativos MOVEX en Info.plist
+        script: |
+          npm run apply:native-permissions
+      - name: Configurar perfiles de firma automatica en Xcode
+        script: |
+          xcode-project use-profiles
+      - name: Incrementar numero de build para TestFlight
+        script: |
+          cd ios/App
+          LATEST_BUILD_NUMBER=$(app-store-connect get-latest-app-store-build-number "$APP_STORE_APPLE_ID" || echo 0)
+          agvtool new-version -all $((LATEST_BUILD_NUMBER + 1))
+      - name: Compilar y exportar IPA firmado
+        script: |
+          xcode-project build-ipa \
+            --project "$CM_BUILD_DIR/$XCODE_PROJECT" \
+            --scheme "$XCODE_SCHEME"
+    artifacts:
+      - build/ios/ipa/*.ipa
+      - /tmp/xcodebuild_logs/*.log
+      - $HOME/Library/Developer/Xcode/DerivedData/**/Build/**/*.dSYM
+    publishing:
+      app_store_connect:
+        auth: integration
+        submit_to_testflight: true
+        expire_build_previous_builds: false

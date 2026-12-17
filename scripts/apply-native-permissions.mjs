@@ -50,62 +50,64 @@ function ensureIosPermissions() {
 
   let content = fs.readFileSync(iosInfoPlistPath, "utf8");
 
-  const whenInUseKey = "<key>NSLocationWhenInUseUsageDescription</key>";
-  const alwaysAndWhenInUseKey =
-    "<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>";
-  const alwaysKey = "<key>NSLocationAlwaysUsageDescription</key>";
-  const uiBackgroundModesKey = "<key>UIBackgroundModes</key>";
+  const entries = [
+    {
+      key: "<key>NSLocationWhenInUseUsageDescription</key>",
+      block: [
+        "\t<key>NSLocationWhenInUseUsageDescription</key>",
+        "\t<string>MOVEX usa tu ubicación mientras utilizas la app para mostrar tu posición en el mapa, calcular rutas y conectar servicios cercanos.</string>",
+      ].join("\n"),
+    },
+    {
+      key: "<key>NSCameraUsageDescription</key>",
+      block: [
+        "\t<key>NSCameraUsageDescription</key>",
+        "\t<string>MOVEX usa la cámara para que puedas tomar fotos de tus documentos o comprobantes de pago.</string>",
+      ].join("\n"),
+    },
+    {
+      key: "<key>NSPhotoLibraryUsageDescription</key>",
+      block: [
+        "\t<key>NSPhotoLibraryUsageDescription</key>",
+        "\t<string>MOVEX accede a tu galería para que puedas adjuntar documentos de verificación o comprobantes de pago.</string>",
+      ].join("\n"),
+    },
+    {
+      key: "<key>ITSAppUsesNonExemptEncryption</key>",
+      block: [
+        "\t<key>ITSAppUsesNonExemptEncryption</key>",
+        "\t<false/>",
+      ].join("\n"),
+    },
+  ];
 
-  const hasWhenInUse = content.includes(whenInUseKey);
-  const hasAlwaysAndWhenInUse = content.includes(alwaysAndWhenInUseKey);
-  const hasAlways = content.includes(alwaysKey);
-  const hasBackgroundModes = content.includes("<string>location</string>");
+  const blocksToInsert = entries
+    .filter((entry) => !content.includes(entry.key))
+    .map((entry) => entry.block);
 
-  if (
-    hasWhenInUse &&
-    hasAlwaysAndWhenInUse &&
-    hasAlways &&
-    hasBackgroundModes
-  ) {
-    console.log("[permissions] iOS: permisos de ubicacion ya presentes.");
+  if (blocksToInsert.length === 0) {
+    console.log("[permissions] iOS: claves MOVEX en Info.plist ya presentes.");
     return;
   }
 
+  const insertion = blocksToInsert.join("\n");
   const anchor = "<key>UILaunchStoryboardName</key>";
-  const toInsert = [
-    hasWhenInUse
-      ? ""
-      : [
-          "\t<key>NSLocationWhenInUseUsageDescription</key>",
-          "\t<string>Delivery GO Repartidor usa tu ubicacion para asignarte pedidos cercanos y mostrar tu posicion en tiempo real.</string>",
-        ].join("\n"),
-    hasAlwaysAndWhenInUse
-      ? ""
-      : [
-          "\t<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>",
-          "\t<string>Delivery GO Repartidor usa tu ubicacion para mejorar el seguimiento de rutas y entregas en curso.</string>",
-        ].join("\n"),
-    hasAlways
-      ? ""
-      : [
-          "\t<key>NSLocationAlwaysUsageDescription</key>",
-          "\t<string>Delivery GO Repartidor necesita tu ubicacion en segundo plano para mantener el tracking activo durante la entrega.</string>",
-        ].join("\n"),
-    hasBackgroundModes
-      ? ""
-      : [
-          "\t<key>UIBackgroundModes</key>",
-          "\t<array>",
-          "\t\t<string>location</string>",
-          "\t</array>",
-        ].join("\n"),
-  ]
-    .filter(Boolean)
-    .join("\n");
 
-  content = content.replace(anchor, `${toInsert}\n\t${anchor}`);
+  if (content.includes(anchor)) {
+    content = content.replace(anchor, `${insertion}\n\t${anchor}`);
+  } else {
+    const dictCloseMatch = content.match(/\n?<\/dict>\s*<\/plist>/);
+    if (!dictCloseMatch || dictCloseMatch.index === undefined) {
+      throw new Error(
+        "[permissions] No se encontro bloque <dict>...</dict> en Info.plist."
+      );
+    }
+    const idx = dictCloseMatch.index;
+    content = `${content.slice(0, idx)}\n${insertion}${content.slice(idx)}`;
+  }
+
   fs.writeFileSync(iosInfoPlistPath, content, "utf8");
-  console.log("[permissions] iOS: permisos de ubicacion aplicados.");
+  console.log("[permissions] iOS: permisos y configuracion MOVEX aplicados.");
 }
 
 ensureAndroidPermissions();

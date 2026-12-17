@@ -68,3 +68,12 @@ testem.log
 # System files
 .DS_Store
 Thumbs.db
+
+# iOS / Xcode generated artifacts
+/ios/DerivedData/
+/ios/App/Pods/
+/ios/App/build/
+*.ipa
+*.xcarchive
+*.dSYM.zip
+xcuserdata/
