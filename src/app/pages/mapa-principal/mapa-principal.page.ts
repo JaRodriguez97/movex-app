@@ -13,7 +13,7 @@ import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { IonContent } from '@ionic/angular/standalone';
 import { Map as MapLibreMap, Marker, Popup } from 'maplibre-gl';
-import { Subscription } from 'rxjs';
+import { Subscription, firstValueFrom } from 'rxjs';
 import {
   GeolocationService,
   GeolocationState,
@@ -317,24 +317,44 @@ export class MapaPrincipalPage implements OnInit, OnDestroy, AfterViewInit {
       return;
     }
 
-    this.searchTimeout = setTimeout(() => {
-      // Nominatim search query restricted to Colombia and ideally near La Unión, Nariño (via viewbox or query suffix)
-      const searchQuery = encodeURIComponent(
-        `${query}, La Unión, Nariño, Colombia`
-      );
-      this.http
-        .get<any[]>(
-          `https://nominatim.openstreetmap.org/search?q=${searchQuery}&format=json&limit=5&countrycodes=co`
-        )
-        .subscribe({
-          next: (res) => {
-            this.suggestions = res || [];
-          },
-          error: (err) => {
-            console.error('Error fetching suggestions:', err);
-          },
-        });
+    this.searchTimeout = setTimeout(async () => {
+      try {
+        this.suggestions = await this.searchNarinoPlaces(query, 7);
+      } catch (err) {
+        console.error('Error fetching suggestions:', err);
+      }
     }, 400); // 400ms debounce
+  }
+
+  private buildNarinoSearchUrl(rawQuery: string, limit: number): string {
+    const trimmed = rawQuery.trim();
+    const lower = trimmed.toLowerCase();
+    const qualifiedQuery =
+      lower.includes('nariño') || lower.includes('narino')
+        ? trimmed
+        : `${trimmed}, Nariño, Colombia`;
+    const encoded = encodeURIComponent(qualifiedQuery);
+    return `https://nominatim.openstreetmap.org/search?q=${encoded}&format=json&limit=${limit}&countrycodes=co&viewbox=-79.1,2.7,-76.8,0.3&bounded=1&addressdetails=1`;
+  }
+
+  private async searchNarinoPlaces(rawQuery: string, limit = 7): Promise<any[]> {
+    const primary = await firstValueFrom(
+      this.http.get<any[]>(this.buildNarinoSearchUrl(rawQuery, limit))
+    );
+    if (primary && primary.length > 0) {
+      return primary;
+    }
+
+    // Muchas veredas rurales en OpenStreetMap están registradas sin el prefijo "Vereda"
+    const withoutVereda = rawQuery.replace(/\bvereda\s+/gi, '').trim();
+    if (withoutVereda && withoutVereda !== rawQuery.trim()) {
+      const fallback = await firstValueFrom(
+        this.http.get<any[]>(this.buildNarinoSearchUrl(withoutVereda, limit))
+      );
+      return fallback || [];
+    }
+
+    return [];
   }
 
   selectSuggestion(suggestion: any) {
@@ -410,16 +430,9 @@ export class MapaPrincipalPage implements OnInit, OnDestroy, AfterViewInit {
 
     if (!this.selectedDestinationLat) {
       try {
-        // OpenStreetMap Nominatim geocoding
-        const query = encodeURIComponent(
-          `${this.destinationAddress}, La Unión, Nariño, Colombia`
-        );
-        const response = await this.http
-          .get<any[]>(
-            `https://nominatim.openstreetmap.org/search?q=${query}&format=json&limit=1`
-          )
-          .toPromise();
-        if (response && response.length > 0) {
+        // OpenStreetMap Nominatim geocoding en todo Nariño (incluye veredas rurales)
+        const response = await this.searchNarinoPlaces(this.destinationAddress, 1);
+        if (response.length > 0) {
           destLat = parseFloat(response[0].lat);
           destLng = parseFloat(response[0].lon);
         }
